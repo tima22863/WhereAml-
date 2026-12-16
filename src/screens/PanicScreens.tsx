@@ -171,6 +171,7 @@ export function PhrasesScreen({
   const [inputMode, setInputMode] = useState<TranslatorInputMode>('auto');
   const [onlineTranslation, setOnlineTranslation] = useState<TranslationResult | null>(null);
   const [speakingKey, setSpeakingKey] = useState<string | null>(null);
+  const [speechError, setSpeechError] = useState<string | null>(null);
   const [customCard, setCustomCard] = useState<{
     english: string;
     phonetic: string;
@@ -183,13 +184,19 @@ export function PhrasesScreen({
   }, []);
 
   const handleSpeak = (key: string, text: string, lang: 'en-US' | 'uk-UA' = 'en-US') => {
+    setSpeechError(null);
     if (speakingKey === key) {
       stopSpeaking();
       setSpeakingKey(null);
       return;
     }
     setSpeakingKey(key);
-    const started = speakText(text, lang, () => setSpeakingKey(null));
+    const started = speakText(
+      text,
+      lang,
+      () => setSpeakingKey(null),
+      (msg) => setSpeechError(msg)
+    );
     if (!started) setSpeakingKey(null);
   };
 
@@ -264,6 +271,11 @@ export function PhrasesScreen({
         aria-label="Офлайн-перекладач з транскрипцією"
       >
         <h2 className="card__title">Офлайн-перекладач із транскрипцією</h2>
+        {speechError && (
+          <p className="alert-card__body" style={{ color: '#ef4444' }}>
+            {speechError}
+          </p>
+        )}
         <p className="phrase-uk">
           Пишіть українською, латиницею (напр. de vokzal) або англійською — отримаєте переклад і вимову.
         </p>
