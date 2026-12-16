@@ -10,6 +10,8 @@ export type ScreenId =
 
 export type AppMode = 'tourist' | 'lost';
 
+export type CrisisProblemId = 'no_gps' | 'low_battery' | 'no_internet' | 'lost_in_city' | 'language_barrier';
+
 export type PlaceCategory = 'Усе' | 'Транспорт' | 'Безпека' | 'Їжа';
 
 export interface GeoPoint {

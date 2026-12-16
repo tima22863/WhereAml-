@@ -8,7 +8,8 @@ import {
   ToastBanner,
 } from '../components/DesignSystem';
 import { OfflineMap } from '../components/OfflineMap';
-import { AppMode, GeoPoint, Place, PlaceCategory, RouteStep, SavedRoute, ScreenId } from '../types';
+import { ProblemSelector } from '../components/ProblemSelector';
+import { AppMode, CrisisProblemId, GeoPoint, Place, PlaceCategory, RouteStep, SavedRoute, ScreenId } from '../types';
 import {
   formatDistance,
   formatWalkEta,
@@ -22,15 +23,21 @@ const CATEGORIES: PlaceCategory[] = ['Усе', 'Транспорт', 'Безпе
 export function HomeScreen({
   mode,
   isOnline,
+  panicTheme,
+  activeProblems,
   savedRoutes,
   onModeChange,
+  onSelectProblem,
   onContinueRoute,
   onNavigate,
 }: {
   mode: AppMode;
   isOnline: boolean;
+  panicTheme: boolean;
+  activeProblems: CrisisProblemId[];
   savedRoutes: SavedRoute[];
   onModeChange: (mode: AppMode) => void;
+  onSelectProblem: (problem: CrisisProblemId) => void;
   onContinueRoute: (routeId: string) => void;
   onNavigate: (screen: ScreenId) => void;
 }) {
@@ -43,7 +50,9 @@ export function HomeScreen({
         <StatusBadge label={isOnline ? 'Offline-ready' : 'Offline'} tone="neutral" />
       </header>
 
-      <ModeSwitcher mode={mode} onChange={onModeChange} />
+      <ModeSwitcher mode={mode} panicTheme={panicTheme} onChange={onModeChange} />
+
+      <ProblemSelector activeProblems={activeProblems} onSelectProblem={onSelectProblem} />
 
       <button
         type="button"
@@ -639,12 +648,20 @@ export function GuideScreen({
 export function OfflineLibraryScreen({
   places,
   routes,
+  panicTheme,
+  activeProblems,
+  onSelectProblem,
+  onToggleTheme,
   onOpenRoute,
   onDeleteRoute,
   onGoToBuilder,
 }: {
   places: Place[];
   routes: SavedRoute[];
+  panicTheme: boolean;
+  activeProblems: CrisisProblemId[];
+  onSelectProblem: (problem: CrisisProblemId) => void;
+  onToggleTheme: () => void;
   onOpenRoute: (routeId: string) => void;
   onDeleteRoute: (routeId: string) => void;
   onGoToBuilder: () => void;
@@ -676,8 +693,15 @@ export function OfflineLibraryScreen({
     <section className="screen-container" aria-label="Офлайн-бібліотека">
       <header className="screen-header">
         <h1 className="screen-title">Офлайн-маршрути</h1>
-        <StatusBadge label={cacheBadgeLabel} tone="neutral" />
+        <div className="actions-row">
+          <StatusBadge label={cacheBadgeLabel} tone="neutral" />
+          <button type="button" className="btn btn--secondary btn--inline" onClick={onToggleTheme}>
+            {panicTheme ? 'Світла тема' : 'Темна OLED-тема'}
+          </button>
+        </div>
       </header>
+
+      <ProblemSelector activeProblems={activeProblems} onSelectProblem={onSelectProblem} />
 
       <article className="card card--summary-blue">
         <div className="row-between">

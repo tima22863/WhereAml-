@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { ModeSwitcher, StatusBadge } from '../components/DesignSystem';
+import { ProblemSelector } from '../components/ProblemSelector';
 import { EMERGENCY_NUMBERS, PHRASE_CARDS } from '../data/demoData';
-import { AppMode, GeoPoint, Place } from '../types';
+import { AppMode, CrisisProblemId, GeoPoint, Place } from '../types';
 import { findNearestSafePlace, formatDistance, formatWalkEta } from '../utils/routing';
 
 export function PanicScreen({
@@ -9,7 +10,9 @@ export function PanicScreen({
   places,
   manualLandmarkId,
   userLocation,
+  activeProblems,
   onModeChange,
+  onSelectProblem,
   onRequestGps,
   onSelectLandmark,
   onOpenSafeRoute,
@@ -19,7 +22,9 @@ export function PanicScreen({
   places: Place[];
   manualLandmarkId: string;
   userLocation: GeoPoint;
+  activeProblems: CrisisProblemId[];
   onModeChange: (mode: AppMode) => void;
+  onSelectProblem: (problem: CrisisProblemId) => void;
   onRequestGps: () => void;
   onSelectLandmark: (placeId: string) => void;
   onOpenSafeRoute: (safePlace: Place) => void;
@@ -47,6 +52,8 @@ export function PanicScreen({
       </header>
 
       <ModeSwitcher mode={mode} panicTheme onChange={onModeChange} />
+
+      <ProblemSelector activeProblems={activeProblems} onSelectProblem={onSelectProblem} />
 
       <div className="card card--panic">
         <p className="phrase-uk">Ви зараз тут:</p>

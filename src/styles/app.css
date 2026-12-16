@@ -34,6 +34,105 @@ input {
   color: var(--panic-text);
 }
 
+.app-shell--panic .card {
+  background-color: var(--panic-surface);
+  border-color: var(--panic-border);
+  color: var(--panic-text);
+}
+
+.app-shell--panic .card--summary-blue,
+.app-shell--panic .card--step-active {
+  background-color: #141418;
+  border-color: var(--panic-yellow);
+}
+
+.app-shell--panic .card__sub,
+.app-shell--panic .section-heading {
+  color: var(--panic-text-muted);
+}
+
+.app-shell--panic .card__meta-blue {
+  color: var(--panic-yellow);
+}
+
+.app-shell--panic .input-field {
+  background-color: var(--panic-surface);
+  border-color: var(--panic-border);
+  color: var(--panic-text);
+}
+
+.app-shell--panic .input-field::placeholder {
+  color: #94a3b8;
+}
+
+.app-shell--panic .filter-chip {
+  background-color: var(--panic-surface);
+  border-color: var(--panic-border);
+  color: var(--panic-text-muted);
+}
+
+.app-shell--panic .filter-chip--active {
+  background-color: var(--panic-yellow);
+  border-color: var(--panic-yellow);
+  color: #000000;
+}
+
+.app-shell--panic .btn--primary {
+  background-color: var(--panic-yellow);
+  color: #000000;
+}
+
+.app-shell--panic .btn--primary:hover {
+  background-color: var(--panic-yellow-hover);
+}
+
+.app-shell--panic .btn--secondary {
+  background-color: var(--panic-surface);
+  border-color: var(--panic-border);
+  color: var(--panic-text);
+}
+
+.app-shell--panic .btn--secondary:hover {
+  background-color: var(--panic-surface-hover);
+}
+
+.app-shell--panic .status-badge--neutral {
+  background-color: #18181b;
+  color: var(--panic-yellow);
+  border: 1px solid #3f3f46;
+}
+
+.app-shell--panic .status-badge--success {
+  background-color: #14532d;
+  color: #bbf7d0;
+}
+
+.app-shell--panic .alert-card--error {
+  background-color: #2a0e0e;
+  border-color: #ef4444;
+  color: #fecaca;
+}
+
+.app-shell--panic .alert-card--error .alert-card__title {
+  color: #fca5a5;
+}
+
+.app-shell--panic .alert-card--success {
+  background-color: #0d2618;
+  border-color: #22c55e;
+  color: #dcfce7;
+}
+
+.app-shell--panic .alert-card--success .alert-card__title {
+  color: #86efac;
+}
+
+.app-shell--panic .modal-card {
+  background-color: var(--panic-surface);
+  color: var(--panic-text);
+  border: 1px solid var(--panic-border);
+}
+
 /* Desktop Sidebar (1024px+ / 1440px breakpoint from Figma) */
 .sidebar {
   display: none;

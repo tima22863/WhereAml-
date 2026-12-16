@@ -10,7 +10,7 @@ import {
   MapScreen,
   OfflineLibraryScreen,
 } from './screens/TouristScreens';
-import { AppMode, GeoPoint, Place, RouteStep, SavedRoute, ScreenId } from './types';
+import { AppMode, CrisisProblemId, GeoPoint, Place, RouteStep, SavedRoute, ScreenId } from './types';
 import { buildDynamicRouteSteps, formatDistance, formatWalkEta, haversineMeters, precacheAreaTiles } from './utils/routing';
 import {
   loadActiveRouteId,
@@ -42,6 +42,8 @@ export function App() {
   const [dynamicSteps, setDynamicSteps] = useState<RouteStep[] | null>(null);
   const [stepIndex, setStepIndex] = useState<number>(0);
   const [justSaved, setJustSaved] = useState<boolean>(false);
+  const [darkTheme, setDarkTheme] = useState<boolean>(() => loadSavedMode() === 'lost');
+  const [activeProblems, setActiveProblems] = useState<CrisisProblemId[]>([]);
 
   useEffect(() => {
     const onOnline = () => setIsOnline(true);
@@ -90,11 +92,12 @@ export function App() {
     );
   };
 
-  const isPanicTheme = screen === 'panic' || screen === 'phrases';
+  const isPanicTheme = darkTheme || screen === 'panic' || screen === 'phrases';
 
   const handleModeChange = (nextMode: AppMode) => {
     setMode(nextMode);
     persistMode(nextMode);
+    setDarkTheme(nextMode === 'lost');
     setScreen(nextMode === 'lost' ? 'panic' : 'home');
   };
 
@@ -103,11 +106,39 @@ export function App() {
     if (nextScreen === 'panic') {
       setMode('lost');
       persistMode('lost');
+      setDarkTheme(true);
+    } else if (nextScreen === 'offline') {
+      // Pressing "Офлайн" switches all tabs into the high-contrast dark OLED theme
+      setDarkTheme(true);
     } else if (nextScreen === 'home' && mode === 'lost') {
       setMode('tourist');
       persistMode('tourist');
     }
     setScreen(nextScreen);
+  };
+
+  const handleSelectProblem = (problem: CrisisProblemId) => {
+    setActiveProblems((prev) =>
+      prev.includes(problem) ? prev : [...prev, problem]
+    );
+    if (problem === 'no_gps') {
+      setGpsError(true);
+      setDarkTheme(true);
+      setScreen('map');
+    } else if (problem === 'low_battery') {
+      setDarkTheme(true);
+    } else if (problem === 'no_internet') {
+      setDarkTheme(true);
+      setScreen('offline');
+    } else if (problem === 'lost_in_city') {
+      setMode('lost');
+      persistMode('lost');
+      setDarkTheme(true);
+      setScreen('panic');
+    } else if (problem === 'language_barrier') {
+      setDarkTheme(true);
+      setScreen('phrases');
+    }
   };
 
   const handleAddPlaceToRoute = (placeId: string) => {
@@ -217,8 +248,11 @@ export function App() {
           <HomeScreen
             mode={mode}
             isOnline={isOnline}
+            panicTheme={isPanicTheme}
+            activeProblems={activeProblems}
             savedRoutes={savedRoutes}
             onModeChange={handleModeChange}
+            onSelectProblem={handleSelectProblem}
             onContinueRoute={handleOpenRoute}
             onNavigate={handleNavigate}
           />
@@ -279,7 +313,9 @@ export function App() {
             places={allPlaces}
             manualLandmarkId={manualLandmarkId}
             userLocation={userLocation}
+            activeProblems={activeProblems}
             onModeChange={handleModeChange}
+            onSelectProblem={handleSelectProblem}
             onRequestGps={requestGpsLocation}
             onSelectLandmark={handleSelectLandmark}
             onOpenSafeRoute={handleOpenSafeRoute}
@@ -293,6 +329,10 @@ export function App() {
           <OfflineLibraryScreen
             places={allPlaces}
             routes={savedRoutes}
+            panicTheme={isPanicTheme}
+            activeProblems={activeProblems}
+            onSelectProblem={handleSelectProblem}
+            onToggleTheme={() => setDarkTheme((prev) => !prev)}
             onOpenRoute={handleOpenRoute}
             onDeleteRoute={handleDeleteRoute}
             onGoToBuilder={() => handleNavigate('builder')}
