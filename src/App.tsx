@@ -332,6 +332,7 @@ export function App() {
 
         {screen === 'offline' && (
           <OfflineLibraryScreen
+            mode={mode}
             places={allPlaces}
             routes={savedRoutes}
             panicTheme={isPanicTheme}

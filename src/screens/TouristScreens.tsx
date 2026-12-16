@@ -54,11 +54,13 @@ export function HomeScreen({
 
       <ModeSwitcher mode={mode} panicTheme={panicTheme} onChange={onModeChange} />
 
-      <ProblemSelector
-        activeProblems={activeProblems}
-        onToggleProblem={onToggleProblem}
-        onApplyProblemAction={onApplyProblemAction}
-      />
+      {mode === 'lost' && (
+        <ProblemSelector
+          activeProblems={activeProblems}
+          onToggleProblem={onToggleProblem}
+          onApplyProblemAction={onApplyProblemAction}
+        />
+      )}
 
       <button
         type="button"
@@ -652,6 +654,7 @@ export function GuideScreen({
 }
 
 export function OfflineLibraryScreen({
+  mode,
   places,
   routes,
   panicTheme,
@@ -663,6 +666,7 @@ export function OfflineLibraryScreen({
   onDeleteRoute,
   onGoToBuilder,
 }: {
+  mode: AppMode;
   places: Place[];
   routes: SavedRoute[];
   panicTheme: boolean;
@@ -709,11 +713,13 @@ export function OfflineLibraryScreen({
         </div>
       </header>
 
-      <ProblemSelector
-        activeProblems={activeProblems}
-        onToggleProblem={onToggleProblem}
-        onApplyProblemAction={onApplyProblemAction}
-      />
+      {mode === 'lost' && (
+        <ProblemSelector
+          activeProblems={activeProblems}
+          onToggleProblem={onToggleProblem}
+          onApplyProblemAction={onApplyProblemAction}
+        />
+      )}
 
       <article className="card card--summary-blue">
         <div className="row-between">
