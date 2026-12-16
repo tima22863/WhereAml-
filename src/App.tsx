@@ -107,12 +107,10 @@ export function App() {
       setMode('lost');
       persistMode('lost');
       setDarkTheme(true);
-    } else if (nextScreen === 'offline') {
-      // Pressing "Офлайн" switches all tabs into the high-contrast dark OLED theme
-      setDarkTheme(true);
     } else if (nextScreen === 'home' && mode === 'lost') {
       setMode('tourist');
       persistMode('tourist');
+      setDarkTheme(false);
     }
     setScreen(nextScreen);
   };
