@@ -47,7 +47,7 @@ export function HomeScreen({
     <section className="screen-container" aria-label="Головна">
       <header className="screen-header">
         <h1 className="screen-title">WhereAmI?</h1>
-        <StatusBadge label={isOnline ? 'Offline-ready' : 'Offline'} tone="neutral" />
+        <StatusBadge label={isOnline ? 'Онлайн' : 'Офлайн'} tone="neutral" />
       </header>
 
       <ModeSwitcher mode={mode} panicTheme={panicTheme} onChange={onModeChange} />
