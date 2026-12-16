@@ -329,11 +329,17 @@ export function MapScreen({
 export function CatalogScreen({
   places,
   builderStopIds,
+  userLocation,
+  isGpsActive,
+  onRequestGps,
   onAddPlace,
   onOpenItStepRoute,
 }: {
   places: Place[];
   builderStopIds: string[];
+  userLocation: GeoPoint;
+  isGpsActive: boolean;
+  onRequestGps: () => void;
   onAddPlace: (placeId: string) => void;
   onOpenItStepRoute: () => void;
 }) {
@@ -342,16 +348,36 @@ export function CatalogScreen({
   const [isLoading, setIsLoading] = useState(false);
   const [visibleLimit, setVisibleLimit] = useState(30);
 
+  const itStepPlace = places.find((p) => p.id === 'zh-it-step');
+  const itStepMeters = itStepPlace
+    ? haversineMeters(userLocation, { lat: itStepPlace.lat, lng: itStepPlace.lng })
+    : 640;
+
   const normalizedQuery = query.trim().toLowerCase();
-  const filtered = places.filter((place) => {
-    const matchesCategory = category === 'Усе' || place.category === category;
-    const matchesQuery =
-      normalizedQuery.length === 0 ||
-      place.name.toLowerCase().includes(normalizedQuery) ||
-      place.landmark.toLowerCase().includes(normalizedQuery) ||
-      place.category.toLowerCase().includes(normalizedQuery);
-    return matchesCategory && matchesQuery;
-  });
+  const filtered = places
+    .map((place) => {
+      const realMeters = haversineMeters(userLocation, { lat: place.lat, lng: place.lng });
+      return {
+        ...place,
+        distanceMeters: realMeters,
+        walkMinutes: Math.max(1, Math.round(realMeters / 75)),
+        distanceLabel: `${formatDistance(realMeters)} пішки · ~${formatWalkEta(realMeters)}`,
+      };
+    })
+    .filter((place) => {
+      const matchesCategory = category === 'Усе' || place.category === category;
+      const matchesQuery =
+        normalizedQuery.length === 0 ||
+        place.name.toLowerCase().includes(normalizedQuery) ||
+        place.landmark.toLowerCase().includes(normalizedQuery) ||
+        place.category.toLowerCase().includes(normalizedQuery);
+      return matchesCategory && matchesQuery;
+    })
+    .sort((a, b) => {
+      if (a.id === 'zh-it-step') return -1;
+      if (b.id === 'zh-it-step') return 1;
+      return a.distanceMeters - b.distanceMeters;
+    });
 
   const visiblePlaces = filtered.slice(0, visibleLimit);
 
@@ -379,7 +405,9 @@ export function CatalogScreen({
           <h2 className="card__title">Маршрут: До академії IT STEP</h2>
           <StatusBadge label="Закріплено" tone="success" />
         </div>
-        <p className="card__meta-blue">640 м · ~9 хв пішки від Майдану Соборного</p>
+        <p className="card__meta-blue">
+          {formatDistance(itStepMeters)} пішки · ~{formatWalkEta(itStepMeters)} {isGpsActive ? 'від вашого GPS' : `від ${userLocation.label ?? 'орієнтиру'}`}
+        </p>
         <p className="card__sub">Адреса: вул. Перемоги, 29 (біля Майдану Перемоги, Житомир)</p>
         <button type="button" className="btn btn--primary" onClick={onOpenItStepRoute}>
           Відкрити маршрут до IT STEP
@@ -414,9 +442,14 @@ export function CatalogScreen({
             </button>
           ))}
         </div>
-        <button type="button" className="btn btn--secondary btn--inline" onClick={handleSimulateLoad}>
-          Оновити
-        </button>
+        <div className="actions-row">
+          <button type="button" className="btn btn--secondary btn--inline" onClick={onRequestGps}>
+            {isGpsActive ? 'GPS активний ✓' : 'Моє місцезнаходження (GPS)'}
+          </button>
+          <button type="button" className="btn btn--secondary btn--inline" onClick={handleSimulateLoad}>
+            Оновити
+          </button>
+        </div>
       </div>
 
       {isLoading ? (

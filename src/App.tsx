@@ -279,6 +279,9 @@ export function App() {
           <CatalogScreen
             places={allPlaces}
             builderStopIds={builderStopIds}
+            userLocation={userLocation}
+            isGpsActive={Boolean(gpsCoords)}
+            onRequestGps={requestGpsLocation}
             onAddPlace={handleAddPlaceToRoute}
             onOpenItStepRoute={() => handleOpenRoute('route-zhytomyr-it-step')}
           />
