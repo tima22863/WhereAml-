@@ -570,13 +570,13 @@ input {
   transform: translate(-50%, -50%) scale(1.06);
 }
 
-/* Phrase card typography */
+/* Phrase card typography (light Tourist default, overridden in .app-shell--panic) */
 .phrase-en {
   margin: 0;
   font-size: 24px;
   line-height: 1.25;
   font-weight: 800;
-  color: #ffffff;
+  color: var(--text-primary);
   overflow-wrap: break-word;
 }
 
@@ -585,7 +585,7 @@ input {
   font-size: 17px;
   line-height: 1.4;
   font-weight: 700;
-  color: var(--panic-yellow);
+  color: var(--color-primary);
   overflow-wrap: break-word;
 }
 
@@ -593,8 +593,20 @@ input {
   margin: 0;
   font-size: 15px;
   line-height: 1.4;
-  color: var(--panic-text-muted);
+  color: var(--text-secondary);
   overflow-wrap: break-word;
+}
+
+.app-shell--panic .phrase-en {
+  color: #ffffff;
+}
+
+.app-shell--panic .phrase-phonetic {
+  color: var(--panic-yellow);
+}
+
+.app-shell--panic .phrase-uk {
+  color: var(--panic-text-muted);
 }
 
 /* Loading Skeletons (State 01 — Loading) */

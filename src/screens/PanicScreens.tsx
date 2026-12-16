@@ -153,9 +153,11 @@ export function PanicScreen({
 }
 
 export function PhrasesScreen({
-  onBackToPanic,
+  panicTheme,
+  onBack,
 }: {
-  onBackToPanic: () => void;
+  panicTheme: boolean;
+  onBack: () => void;
 }) {
   const [index, setIndex] = useState(0);
   const [query, setQuery] = useState('');
@@ -175,10 +177,10 @@ export function PhrasesScreen({
     <section className="screen-container" aria-label="Картки фраз і перекладач">
       <header className="screen-header">
         <h1 className="screen-title">Фраза перехожому</h1>
-        <StatusBadge label={current.contextTag} tone="panic" />
+        <StatusBadge label={current.contextTag} tone={panicTheme ? 'panic' : 'neutral'} />
       </header>
 
-      <article className="card card--panic-yellow">
+      <article className={`card ${panicTheme ? 'card--panic-yellow' : 'card--step-active'}`}>
         <p className="phrase-en">{current.english}</p>
         <p className="phrase-phonetic">{current.phonetic}</p>
         <p className="phrase-uk">{current.ukrainian}</p>
@@ -186,7 +188,7 @@ export function PhrasesScreen({
 
       <button
         type="button"
-        className="btn btn--panic-yellow"
+        className={`btn ${panicTheme ? 'btn--panic-yellow' : 'btn--primary'}`}
         onClick={() => {
           setCustomCard(null);
           setIndex((prev) => (prev + 1) % PHRASE_CARDS.length);
@@ -195,7 +197,11 @@ export function PhrasesScreen({
         Наступна фраза ({index + 1}/{PHRASE_CARDS.length})
       </button>
 
-      <div className="card card--panic" role="region" aria-label="Офлайн-перекладач з транскрипцією">
+      <div
+        className={`card ${panicTheme ? 'card--panic' : ''}`}
+        role="region"
+        aria-label="Офлайн-перекладач з транскрипцією"
+      >
         <h2 className="card__title">Офлайн-перекладач із транскрипцією</h2>
         <p className="phrase-uk">
           Напишіть українською або англійською — отримаєте переклад і вимову українськими літерами.
@@ -224,13 +230,16 @@ export function PhrasesScreen({
         </div>
 
         {translations.map((item, idx) => (
-          <div key={`${item.english}-${idx}`} className="card card--panic-yellow">
+          <div
+            key={`${item.english}-${idx}`}
+            className={`card ${panicTheme ? 'card--panic-yellow' : 'card--summary-blue'}`}
+          >
             <p className="card__title">{item.english}</p>
             <p className="phrase-phonetic">{item.phonetic}</p>
             <p className="phrase-uk">{item.ukrainian}</p>
             <button
               type="button"
-              className="btn btn--panic-dark-yellow btn--inline"
+              className={`btn btn--inline ${panicTheme ? 'btn--panic-dark-yellow' : 'btn--secondary'}`}
               onClick={() =>
                 setCustomCard({
                   english: item.english,
@@ -246,8 +255,12 @@ export function PhrasesScreen({
         ))}
       </div>
 
-      <button type="button" className="btn btn--panic-dark" onClick={onBackToPanic}>
-        Повернутися до режиму допомоги
+      <button
+        type="button"
+        className={`btn ${panicTheme ? 'btn--panic-dark' : 'btn--secondary'}`}
+        onClick={onBack}
+      >
+        {panicTheme ? 'Повернутися до режиму допомоги' : 'Повернутися на головну'}
       </button>
     </section>
   );

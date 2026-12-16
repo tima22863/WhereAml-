@@ -92,7 +92,7 @@ export function App() {
     );
   };
 
-  const isPanicTheme = darkTheme || screen === 'panic' || screen === 'phrases';
+  const isPanicTheme = darkTheme || screen === 'panic';
 
   const handleModeChange = (nextMode: AppMode) => {
     setMode(nextMode);
@@ -329,7 +329,12 @@ export function App() {
           />
         )}
 
-        {screen === 'phrases' && <PhrasesScreen onBackToPanic={() => setScreen('panic')} />}
+        {screen === 'phrases' && (
+          <PhrasesScreen
+            panicTheme={isPanicTheme}
+            onBack={() => setScreen(mode === 'lost' ? 'panic' : 'home')}
+          />
+        )}
 
         {screen === 'offline' && (
           <OfflineLibraryScreen
