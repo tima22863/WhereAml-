@@ -113,6 +113,7 @@ export function MapScreen({
   onAddPlaceToRoute: (placeId: string) => void;
 }) {
   const [manualPickerOpen, setManualPickerOpen] = useState(false);
+  const [manualQuery, setManualQuery] = useState('');
   const [mapQuery, setMapQuery] = useState('');
   const [tileStatus, setTileStatus] = useState<string | null>(null);
   const [isCachingTiles, setIsCachingTiles] = useState(false);
@@ -234,26 +235,51 @@ export function MapScreen({
         </button>
       </div>
 
-      {manualPickerOpen && (
-        <div className="card">
-          <h2 className="card__title">Оберіть ваш найближчий орієнтир</h2>
-          <div className="chips-row">
-            {places.map((place) => (
-              <button
-                key={place.id}
-                type="button"
-                className="filter-chip"
-                onClick={() => {
-                  onSelectManualOrigin(place.id);
-                  setManualPickerOpen(false);
-                }}
-              >
-                {place.name}
-              </button>
-            ))}
+      {manualPickerOpen && (() => {
+        const q = manualQuery.trim().toLowerCase();
+        const manualMatches = (q
+          ? places.filter(
+              (p) =>
+                p.name.toLowerCase().includes(q) ||
+                p.landmark.toLowerCase().includes(q)
+            )
+          : places
+        ).slice(0, 12);
+
+        return (
+          <div className="card">
+            <input
+              type="search"
+              className="input-field"
+              placeholder="Пошук найближчого орієнтиру по Житомиру..."
+              aria-label="Пошук найближчого орієнтиру"
+              value={manualQuery}
+              onChange={(e) => setManualQuery(e.target.value)}
+            />
+            <h2 className="card__title">Оберіть ваш найближчий орієнтир</h2>
+            <div className="chips-row">
+              {manualMatches.length === 0 ? (
+                <p className="card__sub">Орієнтир не знайдено. Спробуйте іншу вулицю або назву.</p>
+              ) : (
+                manualMatches.map((place) => (
+                  <button
+                    key={place.id}
+                    type="button"
+                    className="filter-chip"
+                    onClick={() => {
+                      onSelectManualOrigin(place.id);
+                      setManualQuery('');
+                      setManualPickerOpen(false);
+                    }}
+                  >
+                    {place.name}
+                  </button>
+                ))
+              )}
+            </div>
           </div>
-        </div>
-      )}
+        );
+      })()}
 
       <article className="card">
         <h2 className="card__title">{selectedPlace.name}</h2>
