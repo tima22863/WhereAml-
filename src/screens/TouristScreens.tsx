@@ -480,7 +480,7 @@ export function BuilderScreen({
     <section className="screen-container" aria-label="Конструктор маршруту">
       <header className="screen-header">
         <h1 className="screen-title">Мій маршрут</h1>
-        <StatusBadge label={justSaved ? 'Збережено' : 'Офлайн-чернетка'} tone={justSaved ? 'success' : 'neutral'} />
+        {justSaved && <StatusBadge label="Збережено" tone="success" />}
       </header>
 
       {justSaved && (
