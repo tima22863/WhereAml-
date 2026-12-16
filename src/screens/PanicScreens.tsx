@@ -52,8 +52,8 @@ export function PanicScreen({
         <p className="phrase-uk">Ви зараз тут:</p>
         <p className="card__title">
           {userLocation.label ??
-            (currentLandmark.id === 'main-post'
-              ? 'вул. Хрещатик, 22 (біля Головпоштамту)'
+            (currentLandmark.id === 'zh-soborny'
+              ? 'Майдан Соборний, 1 (біля Головпоштамту, Житомир)'
               : `${currentLandmark.name} (${currentLandmark.landmark})`)}
         </p>
         {locationRefreshed && (

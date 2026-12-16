@@ -1,12 +1,13 @@
 import { DEFAULT_BUILDER_STOP_IDS, DEFAULT_SAVED_ROUTES } from '../data/demoData';
-import { AppMode, SavedRoute } from '../types';
+import { AppMode, Place, SavedRoute } from '../types';
 
 const KEYS = {
-  savedRoutes: 'whereami_saved_routes_v1',
-  builderStops: 'whereami_builder_stops_v1',
-  activeRouteId: 'whereami_active_route_id_v1',
+  savedRoutes: 'whereami_saved_routes_zh_v2',
+  builderStops: 'whereami_builder_stops_zh_v2',
+  activeRouteId: 'whereami_active_route_id_zh_v2',
   mode: 'whereami_app_mode_v1',
-  landmarkId: 'whereami_manual_landmark_v1',
+  landmarkId: 'whereami_manual_landmark_zh_v2',
+  customPlaces: 'whereami_custom_places_zh_v1',
 } as const;
 
 export function loadSavedRoutes(): SavedRoute[] {
@@ -82,15 +83,34 @@ export function persistMode(mode: AppMode): void {
 
 export function loadManualLandmarkId(): string {
   try {
-    return localStorage.getItem(KEYS.landmarkId) ?? 'main-post';
+    return localStorage.getItem(KEYS.landmarkId) ?? 'zh-soborny';
   } catch {
-    return 'main-post';
+    return 'zh-soborny';
   }
 }
 
 export function persistManualLandmarkId(id: string): void {
   try {
     localStorage.setItem(KEYS.landmarkId, id);
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
+export function loadCustomPlaces(): Place[] {
+  try {
+    const raw = localStorage.getItem(KEYS.customPlaces);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw) as Place[];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+export function persistCustomPlaces(places: Place[]): void {
+  try {
+    localStorage.setItem(KEYS.customPlaces, JSON.stringify(places));
   } catch {
     // Ignore storage quota errors
   }

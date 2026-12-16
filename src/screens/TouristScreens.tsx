@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { AddLandmarkForm } from '../components/AddLandmarkForm';
 import {
   ConfirmationModal,
   EmptyStateCard,
@@ -100,6 +101,7 @@ export function MapScreen({
   onToggleGpsError,
   onSelectManualOrigin,
   onAddPlaceToRoute,
+  onCreateCustomPlace,
 }: {
   places: Place[];
   selectedPlaceId: string;
@@ -111,8 +113,11 @@ export function MapScreen({
   onToggleGpsError: () => void;
   onSelectManualOrigin: (placeId: string) => void;
   onAddPlaceToRoute: (placeId: string) => void;
+  onCreateCustomPlace: (place: Omit<Place, 'id' | 'distanceLabel' | 'distanceMeters' | 'walkMinutes'>) => void;
 }) {
   const [manualPickerOpen, setManualPickerOpen] = useState(false);
+  const [addFormOpen, setAddFormOpen] = useState(false);
+  const [pickedCoords, setPickedCoords] = useState<{ lat: number; lng: number } | null>(null);
   const [tileStatus, setTileStatus] = useState<string | null>(null);
   const [isCachingTiles, setIsCachingTiles] = useState(false);
 
@@ -129,14 +134,14 @@ export function MapScreen({
 
   const handleDownloadOfflineMap = async () => {
     setIsCachingTiles(true);
-    setTileStatus('Завантаження тайлів OpenStreetMap у кеш...');
+    setTileStatus('Завантаження тайлів Житомира (OpenStreetMap) у кеш...');
     const result = await precacheAreaTiles(places, (cached, total) => {
-      setTileStatus(`Кешовано ${cached} з ${total} тайлів карти`);
+      setTileStatus(`Кешовано ${cached} з ${total} тайлів карти Житомира`);
     });
     setIsCachingTiles(false);
     setTileStatus(
       result.cached > 0
-        ? `Офлайн-карта готова (${result.cached}/${result.total} тайлів у кеші)`
+        ? `Офлайн-карта Житомира готова (${result.cached}/${result.total} тайлів у кеші)`
         : 'Не вдалося завантажити тайли (перевірте інтернет перед виходом)'
     );
   };
@@ -144,7 +149,7 @@ export function MapScreen({
   return (
     <section className="screen-container" aria-label="Локальна карта">
       <header className="screen-header">
-        <h1 className="screen-title">Карта міста</h1>
+        <h1 className="screen-title">Карта Житомира</h1>
         <StatusBadge
           label={isOnline ? 'OSM · Offline-ready' : 'Offline-карта'}
           tone={isOnline ? 'success' : 'neutral'}
@@ -174,10 +179,15 @@ export function MapScreen({
         selectedPlaceId={selectedPlace.id}
         userLocation={userLocation}
         routePath={routePreviewPath}
+        pickedCoords={addFormOpen ? pickedCoords : null}
         height={290}
         onSelectPlace={(id) => {
           onSelectPlace(id);
           setManualPickerOpen(false);
+        }}
+        onPickMapPoint={(coords) => {
+          setPickedCoords(coords);
+          setAddFormOpen(true);
         }}
       />
 
@@ -188,12 +198,34 @@ export function MapScreen({
         <button
           type="button"
           className="btn btn--secondary btn--inline"
+          onClick={() => setAddFormOpen((prev) => !prev)}
+        >
+          {addFormOpen ? 'Сховати форму' : '+ Додати свій орієнтир'}
+        </button>
+        <button
+          type="button"
+          className="btn btn--secondary btn--inline"
           disabled={isCachingTiles}
           onClick={handleDownloadOfflineMap}
         >
           {isCachingTiles ? 'Кешування карти...' : 'Зберегти карту для офлайну'}
         </button>
       </div>
+
+      {addFormOpen && (
+        <AddLandmarkForm
+          initialCoords={pickedCoords}
+          onSave={(newPlace) => {
+            onCreateCustomPlace(newPlace);
+            setAddFormOpen(false);
+            setPickedCoords(null);
+          }}
+          onCancel={() => {
+            setAddFormOpen(false);
+            setPickedCoords(null);
+          }}
+        />
+      )}
 
       {manualPickerOpen && (
         <div className="card">
@@ -242,14 +274,19 @@ export function CatalogScreen({
   places,
   builderStopIds,
   onAddPlace,
+  onCreateCustomPlace,
+  onDeleteCustomPlace,
 }: {
   places: Place[];
   builderStopIds: string[];
   onAddPlace: (placeId: string) => void;
+  onCreateCustomPlace: (place: Omit<Place, 'id' | 'distanceLabel' | 'distanceMeters' | 'walkMinutes'>) => void;
+  onDeleteCustomPlace: (placeId: string) => void;
 }) {
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState<PlaceCategory>('Усе');
   const [isLoading, setIsLoading] = useState(false);
+  const [addFormOpen, setAddFormOpen] = useState(false);
 
   const normalizedQuery = query.trim().toLowerCase();
   const filtered = places.filter((place) => {
@@ -269,14 +306,14 @@ export function CatalogScreen({
   return (
     <section className="screen-container" aria-label="Каталог місць">
       <header className="screen-header">
-        <h1 className="screen-title">Каталог місць</h1>
-        <StatusBadge label="Offline" tone="neutral" />
+        <h1 className="screen-title">Орієнтири Житомира</h1>
+        <StatusBadge label={`${places.length} місць · Offline`} tone="neutral" />
       </header>
 
       <input
         type="search"
         className="input-field"
-        placeholder="Пошук місця або орієнтиру..."
+        placeholder="Пошук місця або орієнтиру в Житомирі..."
         aria-label="Пошук місця або орієнтиру"
         value={query}
         onChange={(e) => setQuery(e.target.value)}
@@ -295,10 +332,29 @@ export function CatalogScreen({
             </button>
           ))}
         </div>
-        <button type="button" className="btn btn--secondary btn--inline" onClick={handleSimulateLoad}>
-          Оновити
-        </button>
+        <div className="actions-row">
+          <button
+            type="button"
+            className="btn btn--primary btn--inline"
+            onClick={() => setAddFormOpen((prev) => !prev)}
+          >
+            {addFormOpen ? 'Закрити' : '+ Свій орієнтир'}
+          </button>
+          <button type="button" className="btn btn--secondary btn--inline" onClick={handleSimulateLoad}>
+            Оновити
+          </button>
+        </div>
       </div>
+
+      {addFormOpen && (
+        <AddLandmarkForm
+          onSave={(newPlace) => {
+            onCreateCustomPlace(newPlace);
+            setAddFormOpen(false);
+          }}
+          onCancel={() => setAddFormOpen(false)}
+        />
+      )}
 
       {isLoading ? (
         <LoadingSkeleton title="Завантаження маршрутів..." />
@@ -323,13 +379,25 @@ export function CatalogScreen({
               </div>
               <p className="card__meta-blue">{place.distanceLabel}</p>
               <p className="card__sub">{place.landmark}</p>
-              <button
-                type="button"
-                className={`btn ${alreadyAdded ? 'btn--secondary' : 'btn--primary'}`}
-                onClick={() => onAddPlace(place.id)}
-              >
-                {alreadyAdded ? 'Додано в маршрут (додати ще)' : 'Додати в маршрут'}
-              </button>
+              <div className="actions-row">
+                <button
+                  type="button"
+                  className={`btn ${alreadyAdded ? 'btn--secondary' : 'btn--primary'}`}
+                  style={{ flex: 1 }}
+                  onClick={() => onAddPlace(place.id)}
+                >
+                  {alreadyAdded ? 'Додано в маршрут (додати ще)' : 'Додати в маршрут'}
+                </button>
+                {place.isCustom && (
+                  <button
+                    type="button"
+                    className="btn btn--secondary btn--inline"
+                    onClick={() => onDeleteCustomPlace(place.id)}
+                  >
+                    Видалити
+                  </button>
+                )}
+              </div>
             </article>
           );
         })

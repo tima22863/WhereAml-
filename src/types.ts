@@ -28,6 +28,7 @@ export interface Place {
   landmark: string;
   category: Exclude<PlaceCategory, 'Усе'>;
   isSafePoint?: boolean;
+  isCustom?: boolean;
   lat: number;
   lng: number;
 }

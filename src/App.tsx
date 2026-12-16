@@ -15,11 +15,13 @@ import { buildDynamicRouteSteps, formatDistance, formatWalkEta, haversineMeters 
 import {
   loadActiveRouteId,
   loadBuilderStopIds,
+  loadCustomPlaces,
   loadManualLandmarkId,
   loadSavedMode,
   loadSavedRoutes,
   persistActiveRouteId,
   persistBuilderStopIds,
+  persistCustomPlaces,
   persistManualLandmarkId,
   persistMode,
   persistSavedRoutes,
@@ -31,10 +33,12 @@ export function App() {
   const [isOnline, setIsOnline] = useState<boolean>(() =>
     typeof navigator !== 'undefined' ? navigator.onLine : true
   );
+  const [customPlaces, setCustomPlaces] = useState<Place[]>(() => loadCustomPlaces());
+  const allPlaces = [...customPlaces, ...DEMO_PLACES];
   const [savedRoutes, setSavedRoutes] = useState<SavedRoute[]>(() => loadSavedRoutes());
   const [builderStopIds, setBuilderStopIds] = useState<string[]>(() => loadBuilderStopIds());
   const [activeRouteId, setActiveRouteId] = useState<string>(() => loadActiveRouteId());
-  const [selectedPlaceId, setSelectedPlaceId] = useState<string>('station-a');
+  const [selectedPlaceId, setSelectedPlaceId] = useState<string>('zh-railway');
   const [manualLandmarkId, setManualLandmarkId] = useState<string>(() => loadManualLandmarkId());
   const [gpsCoords, setGpsCoords] = useState<GeoPoint | null>(null);
   const [gpsError, setGpsError] = useState<boolean>(false);
@@ -54,7 +58,7 @@ export function App() {
   }, []);
 
   const manualLandmark =
-    DEMO_PLACES.find((p) => p.id === manualLandmarkId) ?? DEMO_PLACES[DEMO_PLACES.length - 1];
+    allPlaces.find((p) => p.id === manualLandmarkId) ?? allPlaces[0];
 
   const userLocation: GeoPoint = gpsCoords ?? {
     lat: manualLandmark.lat,
@@ -120,8 +124,31 @@ export function App() {
 
   const getBuilderStops = (): Place[] =>
     builderStopIds
-      .map((id) => DEMO_PLACES.find((p) => p.id === id))
+      .map((id) => allPlaces.find((p) => p.id === id))
       .filter((p): p is Place => Boolean(p));
+
+  const handleCreateCustomPlace = (
+    draft: Omit<Place, 'id' | 'distanceLabel' | 'distanceMeters' | 'walkMinutes'>
+  ) => {
+    const meters = haversineMeters(userLocation, { lat: draft.lat, lng: draft.lng });
+    const created: Place = {
+      ...draft,
+      id: `custom-${Date.now()}`,
+      distanceMeters: meters,
+      walkMinutes: Math.max(1, Math.round(meters / 75)),
+      distanceLabel: `${formatDistance(meters)} · ${formatWalkEta(meters)}`,
+    };
+    const next = [created, ...customPlaces];
+    setCustomPlaces(next);
+    persistCustomPlaces(next);
+    setSelectedPlaceId(created.id);
+  };
+
+  const handleDeleteCustomPlace = (placeId: string) => {
+    const next = customPlaces.filter((p) => p.id !== placeId);
+    setCustomPlaces(next);
+    persistCustomPlaces(next);
+  };
 
   const handleSaveOfflineRoute = () => {
     const stops = getBuilderStops();
@@ -219,7 +246,7 @@ export function App() {
 
         {screen === 'map' && (
           <MapScreen
-            places={DEMO_PLACES}
+            places={allPlaces}
             selectedPlaceId={selectedPlaceId}
             userLocation={userLocation}
             gpsError={gpsError}
@@ -229,20 +256,23 @@ export function App() {
             onToggleGpsError={() => setGpsError((prev) => !prev)}
             onSelectManualOrigin={handleSelectLandmark}
             onAddPlaceToRoute={handleAddPlaceToRoute}
+            onCreateCustomPlace={handleCreateCustomPlace}
           />
         )}
 
         {screen === 'catalog' && (
           <CatalogScreen
-            places={DEMO_PLACES}
+            places={allPlaces}
             builderStopIds={builderStopIds}
             onAddPlace={handleAddPlaceToRoute}
+            onCreateCustomPlace={handleCreateCustomPlace}
+            onDeleteCustomPlace={handleDeleteCustomPlace}
           />
         )}
 
         {screen === 'builder' && (
           <BuilderScreen
-            places={DEMO_PLACES}
+            places={allPlaces}
             stopIds={builderStopIds}
             justSaved={justSaved}
             onRemoveStop={handleRemoveStop}
@@ -254,7 +284,7 @@ export function App() {
 
         {screen === 'guide' && (
           <GuideScreen
-            places={DEMO_PLACES}
+            places={allPlaces}
             steps={activeSteps}
             stepIndex={stepIndex}
             mode={mode}
@@ -268,7 +298,7 @@ export function App() {
         {screen === 'panic' && (
           <PanicScreen
             mode={mode}
-            places={DEMO_PLACES}
+            places={allPlaces}
             manualLandmarkId={manualLandmarkId}
             userLocation={userLocation}
             onModeChange={handleModeChange}
