@@ -1,10 +1,15 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ModeSwitcher, StatusBadge } from '../components/DesignSystem';
 import { CRISIS_PROBLEMS, ProblemSelector } from '../components/ProblemSelector';
 import { EMERGENCY_NUMBERS, PHRASE_CARDS } from '../data/demoData';
 import { AppMode, CrisisProblemId, GeoPoint, Place } from '../types';
 import { findNearestSafePlace, formatDistance, formatWalkEta } from '../utils/routing';
-import { getSuggestedTranslatorChips, translateOfflineWithPhonetic } from '../utils/translator';
+import {
+  getSuggestedTranslatorChips,
+  translateOfflineWithPhonetic,
+  translateOnlineWithPhonetic,
+  TranslationResult,
+} from '../utils/translator';
 
 export function PanicScreen({
   mode,
@@ -161,6 +166,7 @@ export function PhrasesScreen({
 }) {
   const [index, setIndex] = useState(0);
   const [query, setQuery] = useState('');
+  const [onlineTranslation, setOnlineTranslation] = useState<TranslationResult | null>(null);
   const [customCard, setCustomCard] = useState<{
     english: string;
     phonetic: string;
@@ -168,9 +174,34 @@ export function PhrasesScreen({
     contextTag: string;
   } | null>(null);
 
+  useEffect(() => {
+    const clean = query.trim();
+    if (clean.length < 2) {
+      setOnlineTranslation(null);
+      return;
+    }
+
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => {
+      void translateOnlineWithPhonetic(clean, controller.signal).then((res) => {
+        if (!controller.signal.aborted) {
+          setOnlineTranslation(res);
+        }
+      });
+    }, 350);
+
+    return () => {
+      controller.abort();
+      window.clearTimeout(timer);
+    };
+  }, [query]);
+
   const preset = PHRASE_CARDS[index % PHRASE_CARDS.length];
   const current = customCard ?? preset;
-  const translations = translateOfflineWithPhonetic(query);
+  const offlineResults = translateOfflineWithPhonetic(query);
+  const translations = onlineTranslation
+    ? [onlineTranslation, ...offlineResults.filter((r) => r.english !== onlineTranslation.english)]
+    : offlineResults;
   const quickChips = getSuggestedTranslatorChips();
 
   return (

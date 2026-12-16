@@ -3,6 +3,7 @@ export interface TranslationResult {
   phonetic: string;
   ukrainian: string;
   isExactMatch: boolean;
+  source?: 'online' | 'offline';
 }
 
 interface DictEntry {
@@ -136,8 +137,18 @@ const PHRASE_DICTIONARY: DictEntry[] = [
 ];
 
 const WORD_GLOSSARY: Record<string, { en: string; ph: string }> = {
+  я: { en: 'I', ph: 'ай' },
+  ти: { en: 'you', ph: 'ю' },
+  ми: { en: 'we', ph: 'ві' },
+  ви: { en: 'you', ph: 'ю' },
   де: { en: 'where is', ph: 'вер із' },
   як: { en: 'how', ph: 'хау' },
+  хочу: { en: 'want', ph: 'вонт' },
+  шукаю: { en: 'am looking for', ph: 'ем лукінґ фор' },
+  їм: { en: 'eat', ph: 'іт' },
+  їсти: { en: 'to eat', ph: 'ту іт' },
+  пити: { en: 'to drink', ph: 'ту дрінк' },
+  йти: { en: 'to walk', ph: 'ту вок' },
   пройти: { en: 'to get to', ph: 'ту ґет ту' },
   дістатися: { en: 'to get to', ph: 'ту ґет ту' },
   знайти: { en: 'to find', ph: 'ту файнд' },
@@ -170,6 +181,9 @@ const WORD_GLOSSARY: Record<string, { en: string; ph: string }> = {
   вокзал: { en: 'station', ph: 'стейшн' },
   вода: { en: 'water', ph: 'вотер' },
   кава: { en: 'coffee', ph: 'кофі' },
+  діти: { en: 'children', ph: 'чілдрен' },
+  дітей: { en: 'children', ph: 'чілдрен' },
+  люди: { en: 'people', ph: 'піпл' },
   так: { en: 'yes', ph: 'єс' },
   ні: { en: 'no', ph: 'ноу' },
   привіт: { en: 'hello', ph: 'хелоу' },
@@ -189,19 +203,84 @@ const UK_TO_LATIN: Record<string, string> = {
   ч: 'ch', ш: 'sh', щ: 'shch', ь: '', ю: 'yu', я: 'ya', '’': '', "'": '',
 };
 
-const EN_TO_UK_PHONETIC: Array<[RegExp, string]> = [
+const EN_WORD_PHONETICS: Record<string, string> = {
+  i: 'ай',
+  you: 'ю',
+  we: 'ві',
+  they: 'зей',
+  he: 'хі',
+  she: 'ші',
+  it: 'іт',
+  is: 'із',
+  am: 'ем',
+  are: 'ар',
+  the: 'зе',
+  a: 'е',
+  an: 'ен',
+  where: 'вер',
+  how: 'хау',
+  what: 'вот',
+  please: 'пліз',
+  help: 'хелп',
+  me: 'мі',
+  my: 'май',
+  eat: 'іт',
+  drink: 'дрінк',
+  water: 'вотер',
+  station: 'стейшн',
+  pharmacy: 'фармасі',
+  hospital: 'хоспітал',
+  police: 'поліс',
+  street: 'стріт',
+  children: 'чілдрен',
+  kids: 'кідз',
+  people: 'піпл',
+  hello: 'хелоу',
+  thank: 'сенк',
+  thanks: 'сенкс',
+  excuse: 'ікск’юз',
+  sorry: 'сорі',
+  need: 'нід',
+  want: 'вонт',
+  find: 'файнд',
+  near: 'нір',
+  nearest: 'ніерест',
+  far: 'фар',
+  here: 'хір',
+  there: 'зер',
+  can: 'кен',
+  could: 'куд',
+  do: 'ду',
+  does: 'даз',
+  to: 'ту',
+  in: 'ін',
+  on: 'он',
+  at: 'ет',
+  for: 'фор',
+  of: 'оф',
+  and: 'енд',
+  or: 'ор',
+  not: 'нот',
+  yes: 'єс',
+  no: 'ноу',
+};
+
+const EN_TO_UK_RULES: Array<[RegExp, string]> = [
   [/tion/gi, 'шн'],
+  [/sion/gi, 'жн'],
   [/sh/gi, 'ш'],
   [/ch/gi, 'ч'],
   [/th/gi, 'з'],
   [/ph/gi, 'ф'],
   [/qu/gi, 'кв'],
+  [/ck/gi, 'к'],
+  [/ng/gi, 'нґ'],
   [/oo/gi, 'у'],
   [/ee/gi, 'і'],
   [/ea/gi, 'і'],
   [/ay|ai/gi, 'ей'],
   [/ow|ou/gi, 'ау'],
-  [/a/gi, 'е'],
+  [/a/gi, 'а'],
   [/b/gi, 'б'],
   [/c/gi, 'к'],
   [/d/gi, 'д'],
@@ -235,11 +314,20 @@ function transliterateUkToEn(word: string): string {
 }
 
 export function englishToUkPhonetic(text: string): string {
-  let out = text;
-  for (const [pattern, repl] of EN_TO_UK_PHONETIC) {
-    out = out.replace(pattern, repl);
-  }
-  return `[${out}]`;
+  const words = text.split(/\s+/).map((raw) => {
+    const match = raw.match(/^([^a-zA-Z]*)([a-zA-Z'-]+)([^a-zA-Z]*)$/);
+    if (!match) return raw;
+    const [, lead, core, trail] = match;
+    const known = EN_WORD_PHONETICS[core.toLowerCase()];
+    if (known) return `${lead}${known}${trail}`;
+
+    let converted = core;
+    for (const [pattern, repl] of EN_TO_UK_RULES) {
+      converted = converted.replace(pattern, repl);
+    }
+    return `${lead}${converted.toLowerCase()}${trail}`;
+  });
+  return `[${words.join(' ')}]`;
 }
 
 export function translateOfflineWithPhonetic(input: string): TranslationResult[] {
@@ -247,7 +335,6 @@ export function translateOfflineWithPhonetic(input: string): TranslationResult[]
   if (!clean) return [];
   const lower = clean.toLowerCase();
 
-  // 1. Check exact/keyword phrase matches
   const matches = PHRASE_DICTIONARY.filter((entry) =>
     entry.keywords.some((kw) => lower.includes(kw))
   );
@@ -258,10 +345,10 @@ export function translateOfflineWithPhonetic(input: string): TranslationResult[]
       phonetic: m.phonetic,
       ukrainian: m.ukrainian,
       isExactMatch: true,
+      source: 'offline',
     }));
   }
 
-  // 2. If user typed English text, provide Ukrainian phonetic pronunciation directly
   if (/^[a-zA-Z0-9\s.,?!'-]+$/.test(clean)) {
     return [
       {
@@ -269,11 +356,11 @@ export function translateOfflineWithPhonetic(input: string): TranslationResult[]
         phonetic: englishToUkPhonetic(clean),
         ukrainian: 'Вимова англійської фрази українськими літерами',
         isExactMatch: false,
+        source: 'offline',
       },
     ];
   }
 
-  // 3. Word-by-word offline translation + transcription for custom Ukrainian phrases
   const words = clean.split(/\s+/);
   const enWords: string[] = [];
   const phWords: string[] = [];
@@ -296,8 +383,53 @@ export function translateOfflineWithPhonetic(input: string): TranslationResult[]
       phonetic: `[${phWords.join(' ')}]`,
       ukrainian: clean,
       isExactMatch: false,
+      source: 'offline',
     },
   ];
+}
+
+export async function translateOnlineWithPhonetic(
+  input: string,
+  signal?: AbortSignal
+): Promise<TranslationResult | null> {
+  const clean = input.trim();
+  if (!clean || clean.length < 2 || typeof navigator !== 'undefined' && !navigator.onLine) {
+    return null;
+  }
+
+  const isLatin = /^[a-zA-Z0-9\s.,?!'-]+$/.test(clean);
+  const langpair = isLatin ? 'en|uk' : 'uk|en';
+
+  try {
+    const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(clean)}&langpair=${langpair}`;
+    const res = await fetch(url, { signal });
+    if (!res.ok) return null;
+    const data = (await res.json()) as {
+      responseData?: { translatedText?: string };
+    };
+    const translated = data.responseData?.translatedText?.trim();
+    if (!translated) return null;
+
+    if (isLatin) {
+      return {
+        english: clean,
+        phonetic: englishToUkPhonetic(clean),
+        ukrainian: translated,
+        isExactMatch: true,
+        source: 'online',
+      };
+    }
+
+    return {
+      english: translated,
+      phonetic: englishToUkPhonetic(translated),
+      ukrainian: clean,
+      isExactMatch: true,
+      source: 'online',
+    };
+  } catch {
+    return null;
+  }
 }
 
 export function getSuggestedTranslatorChips(): string[] {
