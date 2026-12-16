@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { ModeSwitcher, StatusBadge } from '../components/DesignSystem';
-import { ProblemSelector } from '../components/ProblemSelector';
+import { CRISIS_PROBLEMS, ProblemSelector } from '../components/ProblemSelector';
 import { EMERGENCY_NUMBERS, PHRASE_CARDS } from '../data/demoData';
 import { AppMode, CrisisProblemId, GeoPoint, Place } from '../types';
 import { findNearestSafePlace, formatDistance, formatWalkEta } from '../utils/routing';
@@ -39,6 +39,11 @@ export function PanicScreen({
   const currentLandmark = places.find((p) => p.id === manualLandmarkId) ?? places[places.length - 1];
   const safePlaces = places.filter((p) => p.isSafePoint);
   const nearestSafe = findNearestSafePlace(userLocation, places);
+  const problemBadgeLabel =
+    activeProblems
+      .map((id) => CRISIS_PROBLEMS.find((p) => p.id === id)?.label)
+      .filter(Boolean)
+      .join(' · ') || 'Оберіть проблему';
 
   const handleRefreshLocation = () => {
     setLocationRefreshed(true);
@@ -50,7 +55,7 @@ export function PanicScreen({
     <section className="screen-container" aria-label="Я загубився">
       <header className="screen-header">
         <h1 className="screen-title">Я загубився</h1>
-        <StatusBadge label="Low-Battery" tone="panic" />
+        <StatusBadge label={problemBadgeLabel} tone="panic" />
       </header>
 
       <ModeSwitcher mode={mode} panicTheme onChange={onModeChange} />
