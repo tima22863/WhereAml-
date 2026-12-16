@@ -117,10 +117,13 @@ export function App() {
     setScreen(nextScreen);
   };
 
-  const handleSelectProblem = (problem: CrisisProblemId) => {
+  const handleToggleProblem = (problem: CrisisProblemId) => {
     setActiveProblems((prev) =>
-      prev.includes(problem) ? prev : [...prev, problem]
+      prev.includes(problem) ? prev.filter((p) => p !== problem) : [...prev, problem]
     );
+  };
+
+  const handleApplyProblemAction = (problem: CrisisProblemId) => {
     if (problem === 'no_gps') {
       setGpsError(true);
       setDarkTheme(true);
@@ -252,7 +255,8 @@ export function App() {
             activeProblems={activeProblems}
             savedRoutes={savedRoutes}
             onModeChange={handleModeChange}
-            onSelectProblem={handleSelectProblem}
+            onToggleProblem={handleToggleProblem}
+            onApplyProblemAction={handleApplyProblemAction}
             onContinueRoute={handleOpenRoute}
             onNavigate={handleNavigate}
           />
@@ -315,7 +319,8 @@ export function App() {
             userLocation={userLocation}
             activeProblems={activeProblems}
             onModeChange={handleModeChange}
-            onSelectProblem={handleSelectProblem}
+            onToggleProblem={handleToggleProblem}
+            onApplyProblemAction={handleApplyProblemAction}
             onRequestGps={requestGpsLocation}
             onSelectLandmark={handleSelectLandmark}
             onOpenSafeRoute={handleOpenSafeRoute}
@@ -331,7 +336,8 @@ export function App() {
             routes={savedRoutes}
             panicTheme={isPanicTheme}
             activeProblems={activeProblems}
-            onSelectProblem={handleSelectProblem}
+            onToggleProblem={handleToggleProblem}
+            onApplyProblemAction={handleApplyProblemAction}
             onToggleTheme={() => setDarkTheme((prev) => !prev)}
             onOpenRoute={handleOpenRoute}
             onDeleteRoute={handleDeleteRoute}

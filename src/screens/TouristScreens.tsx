@@ -27,7 +27,8 @@ export function HomeScreen({
   activeProblems,
   savedRoutes,
   onModeChange,
-  onSelectProblem,
+  onToggleProblem,
+  onApplyProblemAction,
   onContinueRoute,
   onNavigate,
 }: {
@@ -37,7 +38,8 @@ export function HomeScreen({
   activeProblems: CrisisProblemId[];
   savedRoutes: SavedRoute[];
   onModeChange: (mode: AppMode) => void;
-  onSelectProblem: (problem: CrisisProblemId) => void;
+  onToggleProblem: (problem: CrisisProblemId) => void;
+  onApplyProblemAction: (problem: CrisisProblemId) => void;
   onContinueRoute: (routeId: string) => void;
   onNavigate: (screen: ScreenId) => void;
 }) {
@@ -52,7 +54,11 @@ export function HomeScreen({
 
       <ModeSwitcher mode={mode} panicTheme={panicTheme} onChange={onModeChange} />
 
-      <ProblemSelector activeProblems={activeProblems} onSelectProblem={onSelectProblem} />
+      <ProblemSelector
+        activeProblems={activeProblems}
+        onToggleProblem={onToggleProblem}
+        onApplyProblemAction={onApplyProblemAction}
+      />
 
       <button
         type="button"
@@ -650,7 +656,8 @@ export function OfflineLibraryScreen({
   routes,
   panicTheme,
   activeProblems,
-  onSelectProblem,
+  onToggleProblem,
+  onApplyProblemAction,
   onToggleTheme,
   onOpenRoute,
   onDeleteRoute,
@@ -660,7 +667,8 @@ export function OfflineLibraryScreen({
   routes: SavedRoute[];
   panicTheme: boolean;
   activeProblems: CrisisProblemId[];
-  onSelectProblem: (problem: CrisisProblemId) => void;
+  onToggleProblem: (problem: CrisisProblemId) => void;
+  onApplyProblemAction: (problem: CrisisProblemId) => void;
   onToggleTheme: () => void;
   onOpenRoute: (routeId: string) => void;
   onDeleteRoute: (routeId: string) => void;
@@ -701,7 +709,11 @@ export function OfflineLibraryScreen({
         </div>
       </header>
 
-      <ProblemSelector activeProblems={activeProblems} onSelectProblem={onSelectProblem} />
+      <ProblemSelector
+        activeProblems={activeProblems}
+        onToggleProblem={onToggleProblem}
+        onApplyProblemAction={onApplyProblemAction}
+      />
 
       <article className="card card--summary-blue">
         <div className="row-between">

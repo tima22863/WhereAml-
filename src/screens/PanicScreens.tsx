@@ -12,7 +12,8 @@ export function PanicScreen({
   userLocation,
   activeProblems,
   onModeChange,
-  onSelectProblem,
+  onToggleProblem,
+  onApplyProblemAction,
   onRequestGps,
   onSelectLandmark,
   onOpenSafeRoute,
@@ -24,7 +25,8 @@ export function PanicScreen({
   userLocation: GeoPoint;
   activeProblems: CrisisProblemId[];
   onModeChange: (mode: AppMode) => void;
-  onSelectProblem: (problem: CrisisProblemId) => void;
+  onToggleProblem: (problem: CrisisProblemId) => void;
+  onApplyProblemAction: (problem: CrisisProblemId) => void;
   onRequestGps: () => void;
   onSelectLandmark: (placeId: string) => void;
   onOpenSafeRoute: (safePlace: Place) => void;
@@ -53,7 +55,11 @@ export function PanicScreen({
 
       <ModeSwitcher mode={mode} panicTheme onChange={onModeChange} />
 
-      <ProblemSelector activeProblems={activeProblems} onSelectProblem={onSelectProblem} />
+      <ProblemSelector
+        activeProblems={activeProblems}
+        onToggleProblem={onToggleProblem}
+        onApplyProblemAction={onApplyProblemAction}
+      />
 
       <div className="card card--panic">
         <p className="phrase-uk">Ви зараз тут:</p>
