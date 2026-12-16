@@ -17,6 +17,7 @@ import {
   haversineMeters,
   precacheAreaTiles,
 } from '../utils/routing';
+import { isSpeechSupported, speakText } from '../utils/speech';
 
 const CATEGORIES: PlaceCategory[] = ['Усе', 'Транспорт', 'Безпека', 'Їжа'];
 
@@ -674,6 +675,17 @@ export function GuideScreen({
           {step.directionIcon} {step.distanceLabel} · {step.instruction}
         </h2>
         <p className="card__sub">{step.landmark}</p>
+        {isSpeechSupported() && (
+          <div className="actions-row">
+            <button
+              type="button"
+              className="btn btn--secondary btn--inline"
+              onClick={() => speakText(`${step.distanceLabel}. ${step.instruction}. ${step.landmark}`, 'uk-UA')}
+            >
+              🔊 Озвучити підказку
+            </button>
+          </div>
+        )}
       </article>
 
       <button

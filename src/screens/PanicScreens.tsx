@@ -11,6 +11,7 @@ import {
   TranslationResult,
   TranslatorInputMode,
 } from '../utils/translator';
+import { isSpeechSupported, speakText, stopSpeaking } from '../utils/speech';
 
 export function PanicScreen({
   mode,
@@ -169,12 +170,28 @@ export function PhrasesScreen({
   const [query, setQuery] = useState('');
   const [inputMode, setInputMode] = useState<TranslatorInputMode>('auto');
   const [onlineTranslation, setOnlineTranslation] = useState<TranslationResult | null>(null);
+  const [speakingKey, setSpeakingKey] = useState<string | null>(null);
   const [customCard, setCustomCard] = useState<{
     english: string;
     phonetic: string;
     ukrainian: string;
     contextTag: string;
   } | null>(null);
+
+  useEffect(() => {
+    return () => stopSpeaking();
+  }, []);
+
+  const handleSpeak = (key: string, text: string, lang: 'en-US' | 'uk-UA' = 'en-US') => {
+    if (speakingKey === key) {
+      stopSpeaking();
+      setSpeakingKey(null);
+      return;
+    }
+    setSpeakingKey(key);
+    const started = speakText(text, lang, () => setSpeakingKey(null));
+    if (!started) setSpeakingKey(null);
+  };
 
   useEffect(() => {
     const clean = query.trim();
@@ -217,6 +234,17 @@ export function PhrasesScreen({
         <p className="phrase-en">{current.english}</p>
         <p className="phrase-phonetic">{current.phonetic}</p>
         <p className="phrase-uk">{current.ukrainian}</p>
+        {isSpeechSupported() && (
+          <div className="actions-row">
+            <button
+              type="button"
+              className={`btn btn--inline ${panicTheme ? 'btn--panic-dark-yellow' : 'btn--secondary'}`}
+              onClick={() => handleSpeak('main-en', current.english, 'en-US')}
+            >
+              {speakingKey === 'main-en' ? '⏹ Зупинити' : '🔊 Озвучити англійською'}
+            </button>
+          </div>
+        )}
       </article>
 
       <button
@@ -289,20 +317,31 @@ export function PhrasesScreen({
             <p className="card__title">{item.english}</p>
             <p className="phrase-phonetic">{item.phonetic}</p>
             <p className="phrase-uk">{item.ukrainian}</p>
-            <button
-              type="button"
-              className={`btn btn--inline ${panicTheme ? 'btn--panic-dark-yellow' : 'btn--secondary'}`}
-              onClick={() =>
-                setCustomCard({
-                  english: item.english,
-                  phonetic: item.phonetic,
-                  ukrainian: item.ukrainian,
-                  contextTag: 'Переклад',
-                })
-              }
-            >
-              Показати великим шрифтом
-            </button>
+            <div className="actions-row">
+              {isSpeechSupported() && (
+                <button
+                  type="button"
+                  className={`btn btn--inline ${panicTheme ? 'btn--panic-yellow' : 'btn--primary'}`}
+                  onClick={() => handleSpeak(`res-${idx}`, item.english, 'en-US')}
+                >
+                  {speakingKey === `res-${idx}` ? '⏹ Стоп' : '🔊 Озвучити'}
+                </button>
+              )}
+              <button
+                type="button"
+                className={`btn btn--inline ${panicTheme ? 'btn--panic-dark-yellow' : 'btn--secondary'}`}
+                onClick={() =>
+                  setCustomCard({
+                    english: item.english,
+                    phonetic: item.phonetic,
+                    ukrainian: item.ukrainian,
+                    contextTag: 'Переклад',
+                  })
+                }
+              >
+                Показати великим шрифтом
+              </button>
+            </div>
           </div>
         ))}
       </div>
