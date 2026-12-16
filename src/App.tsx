@@ -15,13 +15,11 @@ import { buildDynamicRouteSteps, formatDistance, formatWalkEta, haversineMeters 
 import {
   loadActiveRouteId,
   loadBuilderStopIds,
-  loadCustomPlaces,
   loadManualLandmarkId,
   loadSavedMode,
   loadSavedRoutes,
   persistActiveRouteId,
   persistBuilderStopIds,
-  persistCustomPlaces,
   persistManualLandmarkId,
   persistMode,
   persistSavedRoutes,
@@ -33,8 +31,7 @@ export function App() {
   const [isOnline, setIsOnline] = useState<boolean>(() =>
     typeof navigator !== 'undefined' ? navigator.onLine : true
   );
-  const [customPlaces, setCustomPlaces] = useState<Place[]>(() => loadCustomPlaces());
-  const allPlaces = [...customPlaces, ...DEMO_PLACES];
+  const allPlaces = DEMO_PLACES;
   const [savedRoutes, setSavedRoutes] = useState<SavedRoute[]>(() => loadSavedRoutes());
   const [builderStopIds, setBuilderStopIds] = useState<string[]>(() => loadBuilderStopIds());
   const [activeRouteId, setActiveRouteId] = useState<string>(() => loadActiveRouteId());
@@ -126,29 +123,6 @@ export function App() {
     builderStopIds
       .map((id) => allPlaces.find((p) => p.id === id))
       .filter((p): p is Place => Boolean(p));
-
-  const handleCreateCustomPlace = (
-    draft: Omit<Place, 'id' | 'distanceLabel' | 'distanceMeters' | 'walkMinutes'>
-  ) => {
-    const meters = haversineMeters(userLocation, { lat: draft.lat, lng: draft.lng });
-    const created: Place = {
-      ...draft,
-      id: `custom-${Date.now()}`,
-      distanceMeters: meters,
-      walkMinutes: Math.max(1, Math.round(meters / 75)),
-      distanceLabel: `${formatDistance(meters)} · ${formatWalkEta(meters)}`,
-    };
-    const next = [created, ...customPlaces];
-    setCustomPlaces(next);
-    persistCustomPlaces(next);
-    setSelectedPlaceId(created.id);
-  };
-
-  const handleDeleteCustomPlace = (placeId: string) => {
-    const next = customPlaces.filter((p) => p.id !== placeId);
-    setCustomPlaces(next);
-    persistCustomPlaces(next);
-  };
 
   const handleSaveOfflineRoute = () => {
     const stops = getBuilderStops();
@@ -256,7 +230,6 @@ export function App() {
             onToggleGpsError={() => setGpsError((prev) => !prev)}
             onSelectManualOrigin={handleSelectLandmark}
             onAddPlaceToRoute={handleAddPlaceToRoute}
-            onCreateCustomPlace={handleCreateCustomPlace}
           />
         )}
 
@@ -265,8 +238,6 @@ export function App() {
             places={allPlaces}
             builderStopIds={builderStopIds}
             onAddPlace={handleAddPlaceToRoute}
-            onCreateCustomPlace={handleCreateCustomPlace}
-            onDeleteCustomPlace={handleDeleteCustomPlace}
           />
         )}
 

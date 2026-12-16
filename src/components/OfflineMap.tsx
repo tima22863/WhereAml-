@@ -8,25 +8,19 @@ export function OfflineMap({
   selectedPlaceId,
   userLocation,
   routePath,
-  pickedCoords,
   height = 280,
   onSelectPlace,
-  onPickMapPoint,
 }: {
   places: Place[];
   selectedPlaceId?: string;
   userLocation?: GeoPoint | null;
   routePath?: GeoPoint[];
-  pickedCoords?: { lat: number; lng: number } | null;
   height?: number;
   onSelectPlace?: (placeId: string) => void;
-  onPickMapPoint?: (coords: { lat: number; lng: number }) => void;
 }) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<L.Map | null>(null);
   const layerGroupRef = useRef<L.LayerGroup | null>(null);
-  const pickHandlerRef = useRef(onPickMapPoint);
-  pickHandlerRef.current = onPickMapPoint;
 
   useEffect(() => {
     if (!containerRef.current || mapRef.current) return;
@@ -44,13 +38,6 @@ export function OfflineMap({
       crossOrigin: 'anonymous',
       attribution: '© OpenStreetMap',
     }).addTo(map);
-
-    map.on('click', (e: L.LeafletMouseEvent) => {
-      pickHandlerRef.current?.({
-        lat: Number(e.latlng.lat.toFixed(5)),
-        lng: Number(e.latlng.lng.toFixed(5)),
-      });
-    });
 
     const group = L.layerGroup().addTo(map);
     mapRef.current = map;
@@ -70,7 +57,6 @@ export function OfflineMap({
 
     group.clearLayers();
 
-    // Draw active offline route polyline
     if (routePath && routePath.length >= 2) {
       L.polyline(
         routePath.map((pt) => [pt.lat, pt.lng] as [number, number]),
@@ -83,18 +69,17 @@ export function OfflineMap({
       ).addTo(group);
     }
 
-    // Draw place markers
-    places.forEach((place, idx) => {
+    places.forEach((place) => {
       const isSelected = place.id === selectedPlaceId;
       const marker = L.circleMarker([place.lat, place.lng], {
-        radius: isSelected ? 11 : 8,
+        radius: isSelected ? 10 : 6,
         color: '#ffffff',
-        weight: 2.5,
-        fillColor: isSelected ? '#1254c9' : place.isSafePoint ? '#15803d' : '#334155',
-        fillOpacity: 1,
+        weight: isSelected ? 2.5 : 1.5,
+        fillColor: isSelected ? '#1254c9' : place.isSafePoint ? '#15803d' : '#475569',
+        fillOpacity: isSelected ? 1 : 0.85,
       }).addTo(group);
 
-      marker.bindTooltip(`${idx + 1}. ${place.name}`, {
+      marker.bindTooltip(place.name, {
         direction: 'top',
         offset: [0, -8],
       });
@@ -104,7 +89,6 @@ export function OfflineMap({
       }
     });
 
-    // Draw user location marker (GPS or manual landmark)
     if (userLocation) {
       L.circleMarker([userLocation.lat, userLocation.lng], {
         radius: 9,
@@ -117,20 +101,6 @@ export function OfflineMap({
         .addTo(group);
     }
 
-    // Draw temporary pin when picking coordinates for a new custom landmark
-    if (pickedCoords) {
-      L.circleMarker([pickedCoords.lat, pickedCoords.lng], {
-        radius: 10,
-        color: '#1254c9',
-        weight: 3,
-        fillColor: '#facc15',
-        fillOpacity: 0.95,
-      })
-        .bindTooltip('Новий орієнтир', { direction: 'top' })
-        .addTo(group);
-    }
-
-    // Center / fit view cleanly
     if (routePath && routePath.length >= 2) {
       const bounds = L.latLngBounds(routePath.map((p) => [p.lat, p.lng] as [number, number]));
       map.fitBounds(bounds, { padding: [28, 28], maxZoom: 15 });
@@ -140,11 +110,11 @@ export function OfflineMap({
         map.setView([sel.lat, sel.lng], 15, { animate: true });
       }
     }
-  }, [places, selectedPlaceId, userLocation, routePath, pickedCoords, onSelectPlace]);
+  }, [places, selectedPlaceId, userLocation, routePath, onSelectPlace]);
 
   return (
     <div className="leaflet-map-wrapper" style={{ height }}>
-      <div ref={containerRef} className="leaflet-map-box" aria-label="Інтерактивна офлайн-карта" />
+      <div ref={containerRef} className="leaflet-map-box" aria-label="Інтерактивна офлайн-карта Житомира" />
     </div>
   );
 }
