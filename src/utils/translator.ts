@@ -1,3 +1,5 @@
+export type TranslatorInputMode = 'auto' | 'uk_latin' | 'en';
+
 export interface TranslationResult {
   english: string;
   phonetic: string;
@@ -203,6 +205,45 @@ const UK_TO_LATIN: Record<string, string> = {
   ч: 'ch', ш: 'sh', щ: 'shch', ь: '', ю: 'yu', я: 'ya', '’': '', "'": '',
 };
 
+const LATIN_TO_UK_RULES: Array<[RegExp, string]> = [
+  [/shch/gi, 'щ'],
+  [/zh/gi, 'ж'],
+  [/kh/gi, 'х'],
+  [/ts/gi, 'ц'],
+  [/ch/gi, 'ч'],
+  [/sh/gi, 'ш'],
+  [/ya/gi, 'я'],
+  [/yu/gi, 'ю'],
+  [/ye/gi, 'є'],
+  [/yi/gi, 'ї'],
+  [/ia/gi, 'я'],
+  [/iu/gi, 'ю'],
+  [/ie/gi, 'є'],
+  [/a/gi, 'а'],
+  [/b/gi, 'б'],
+  [/v/gi, 'в'],
+  [/h/gi, 'г'],
+  [/g/gi, 'ґ'],
+  [/d/gi, 'д'],
+  [/e/gi, 'е'],
+  [/z/gi, 'з'],
+  [/y/gi, 'и'],
+  [/i/gi, 'і'],
+  [/j/gi, 'й'],
+  [/k/gi, 'к'],
+  [/l/gi, 'л'],
+  [/m/gi, 'м'],
+  [/n/gi, 'н'],
+  [/o/gi, 'о'],
+  [/p/gi, 'п'],
+  [/r/gi, 'р'],
+  [/s/gi, 'с'],
+  [/t/gi, 'т'],
+  [/u/gi, 'у'],
+  [/f/gi, 'ф'],
+  [/c/gi, 'ц'],
+];
+
 const EN_WORD_PHONETICS: Record<string, string> = {
   i: 'ай',
   you: 'ю',
@@ -307,6 +348,58 @@ const EN_TO_UK_RULES: Array<[RegExp, string]> = [
   [/z/gi, 'з'],
 ];
 
+export function latinToCyrillicUk(input: string): string {
+  let out = input
+    .replace(/\byim\b/gi, 'їм')
+    .replace(/\byisty\b/gi, 'їсти')
+    .replace(/\byizha\b/gi, 'їжа')
+    .replace(/\byi\b/gi, 'ї')
+    .replace(/\bditey\b/gi, 'дітей')
+    .replace(/\bdity\b/gi, 'діти');
+
+  for (const [pattern, repl] of LATIN_TO_UK_RULES) {
+    out = out.replace(pattern, repl);
+  }
+  return out;
+}
+
+function isPureLatin(text: string): boolean {
+  return /^[a-zA-Z0-9\s.,?!'-]+$/.test(text);
+}
+
+function shouldTreatLatinAsUkrainian(text: string, inputMode: TranslatorInputMode): boolean {
+  if (inputMode === 'uk_latin') return true;
+  if (inputMode === 'en') return false;
+
+  // Auto-detect common Ukrainian transliteration words / endings
+  const lower = text.toLowerCase();
+  const translitMarkers = [
+    /\bya\b/,
+    /\byim\b/,
+    /\bde\b/,
+    /\byak\b/,
+    /\bmeni\b/,
+    /\bvokzal/,
+    /\bapteka/,
+    /\bpotriben|\bpotribna|\bpotribno/,
+    /\blikarn|\blikar/,
+    /\bskilky|\bkoshtuye/,
+    /\btualet/,
+    /\bzahubyv/,
+    /\bdopomozh/,
+    /\bditey\b|\bdity\b/,
+    /\bzhytomyr/,
+    /\bvul\b|\bvulyts/,
+    /\bshukayu|\bkhocu|\bkhochu/,
+  ];
+  if (translitMarkers.some((re) => re.test(lower))) return true;
+
+  // Also check if converting Latin -> Cyrillic yields known dictionary/glossary words
+  const converted = latinToCyrillicUk(lower);
+  const words = converted.split(/\s+/);
+  return words.some((w) => Boolean(WORD_GLOSSARY[w.replace(/[.,!?«»"']/g, '')]));
+}
+
 function transliterateUkToEn(word: string): string {
   return Array.from(word.toLowerCase())
     .map((ch) => UK_TO_LATIN[ch] ?? ch)
@@ -330,10 +423,30 @@ export function englishToUkPhonetic(text: string): string {
   return `[${words.join(' ')}]`;
 }
 
-export function translateOfflineWithPhonetic(input: string): TranslationResult[] {
+export function translateOfflineWithPhonetic(
+  input: string,
+  inputMode: TranslatorInputMode = 'auto'
+): TranslationResult[] {
   const clean = input.trim();
   if (!clean) return [];
-  const lower = clean.toLowerCase();
+
+  const isLatin = isPureLatin(clean);
+  const treatAsUkLatin = isLatin && shouldTreatLatinAsUkrainian(clean, inputMode);
+
+  if (isLatin && !treatAsUkLatin) {
+    return [
+      {
+        english: clean,
+        phonetic: englishToUkPhonetic(clean),
+        ukrainian: 'Вимова англійської фрази українськими літерами',
+        isExactMatch: false,
+        source: 'offline',
+      },
+    ];
+  }
+
+  const ukText = treatAsUkLatin ? latinToCyrillicUk(clean) : clean;
+  const lower = ukText.toLowerCase();
 
   const matches = PHRASE_DICTIONARY.filter((entry) =>
     entry.keywords.some((kw) => lower.includes(kw))
@@ -349,19 +462,7 @@ export function translateOfflineWithPhonetic(input: string): TranslationResult[]
     }));
   }
 
-  if (/^[a-zA-Z0-9\s.,?!'-]+$/.test(clean)) {
-    return [
-      {
-        english: clean,
-        phonetic: englishToUkPhonetic(clean),
-        ukrainian: 'Вимова англійської фрази українськими літерами',
-        isExactMatch: false,
-        source: 'offline',
-      },
-    ];
-  }
-
-  const words = clean.split(/\s+/);
+  const words = ukText.split(/\s+/);
   const enWords: string[] = [];
   const phWords: string[] = [];
 
@@ -381,7 +482,7 @@ export function translateOfflineWithPhonetic(input: string): TranslationResult[]
     {
       english: enWords.join(' '),
       phonetic: `[${phWords.join(' ')}]`,
-      ukrainian: clean,
+      ukrainian: ukText,
       isExactMatch: false,
       source: 'offline',
     },
@@ -390,18 +491,21 @@ export function translateOfflineWithPhonetic(input: string): TranslationResult[]
 
 export async function translateOnlineWithPhonetic(
   input: string,
+  inputMode: TranslatorInputMode = 'auto',
   signal?: AbortSignal
 ): Promise<TranslationResult | null> {
   const clean = input.trim();
-  if (!clean || clean.length < 2 || typeof navigator !== 'undefined' && !navigator.onLine) {
+  if (!clean || clean.length < 2 || (typeof navigator !== 'undefined' && !navigator.onLine)) {
     return null;
   }
 
-  const isLatin = /^[a-zA-Z0-9\s.,?!'-]+$/.test(clean);
-  const langpair = isLatin ? 'en|uk' : 'uk|en';
+  const isLatin = isPureLatin(clean);
+  const treatAsUkLatin = isLatin && shouldTreatLatinAsUkrainian(clean, inputMode);
+  const queryText = treatAsUkLatin ? latinToCyrillicUk(clean) : clean;
+  const langpair = isLatin && !treatAsUkLatin ? 'en|uk' : 'uk|en';
 
   try {
-    const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(clean)}&langpair=${langpair}`;
+    const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(queryText)}&langpair=${langpair}`;
     const res = await fetch(url, { signal });
     if (!res.ok) return null;
     const data = (await res.json()) as {
@@ -410,7 +514,7 @@ export async function translateOnlineWithPhonetic(
     const translated = data.responseData?.translatedText?.trim();
     if (!translated) return null;
 
-    if (isLatin) {
+    if (langpair === 'en|uk') {
       return {
         english: clean,
         phonetic: englishToUkPhonetic(clean),
@@ -423,7 +527,7 @@ export async function translateOnlineWithPhonetic(
     return {
       english: translated,
       phonetic: englishToUkPhonetic(translated),
-      ukrainian: clean,
+      ukrainian: queryText,
       isExactMatch: true,
       source: 'online',
     };

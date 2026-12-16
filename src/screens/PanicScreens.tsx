@@ -9,6 +9,7 @@ import {
   translateOfflineWithPhonetic,
   translateOnlineWithPhonetic,
   TranslationResult,
+  TranslatorInputMode,
 } from '../utils/translator';
 
 export function PanicScreen({
@@ -166,6 +167,7 @@ export function PhrasesScreen({
 }) {
   const [index, setIndex] = useState(0);
   const [query, setQuery] = useState('');
+  const [inputMode, setInputMode] = useState<TranslatorInputMode>('auto');
   const [onlineTranslation, setOnlineTranslation] = useState<TranslationResult | null>(null);
   const [customCard, setCustomCard] = useState<{
     english: string;
@@ -183,7 +185,7 @@ export function PhrasesScreen({
 
     const controller = new AbortController();
     const timer = window.setTimeout(() => {
-      void translateOnlineWithPhonetic(clean, controller.signal).then((res) => {
+      void translateOnlineWithPhonetic(clean, inputMode, controller.signal).then((res) => {
         if (!controller.signal.aborted) {
           setOnlineTranslation(res);
         }
@@ -194,11 +196,11 @@ export function PhrasesScreen({
       controller.abort();
       window.clearTimeout(timer);
     };
-  }, [query]);
+  }, [query, inputMode]);
 
   const preset = PHRASE_CARDS[index % PHRASE_CARDS.length];
   const current = customCard ?? preset;
-  const offlineResults = translateOfflineWithPhonetic(query);
+  const offlineResults = translateOfflineWithPhonetic(query, inputMode);
   const translations = onlineTranslation
     ? [onlineTranslation, ...offlineResults.filter((r) => r.english !== onlineTranslation.english)]
     : offlineResults;
@@ -235,8 +237,27 @@ export function PhrasesScreen({
       >
         <h2 className="card__title">Офлайн-перекладач із транскрипцією</h2>
         <p className="phrase-uk">
-          Напишіть українською або англійською — отримаєте переклад і вимову українськими літерами.
+          Пишіть українською, латиницею (напр. de vokzal) або англійською — отримаєте переклад і вимову.
         </p>
+
+        <div className="chips-row" role="group" aria-label="Мова введення">
+          {(
+            [
+              ['auto', 'Авто'],
+              ['uk_latin', 'Укр (латиниця)'],
+              ['en', 'English'],
+            ] as Array<[TranslatorInputMode, string]>
+          ).map(([id, label]) => (
+            <button
+              key={id}
+              type="button"
+              className={`filter-chip ${inputMode === id ? 'filter-chip--active' : ''}`}
+              onClick={() => setInputMode(id)}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
 
         <input
           type="search"
