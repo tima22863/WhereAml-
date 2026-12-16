@@ -11,7 +11,7 @@ import {
   OfflineLibraryScreen,
 } from './screens/TouristScreens';
 import { AppMode, GeoPoint, Place, RouteStep, SavedRoute, ScreenId } from './types';
-import { buildDynamicRouteSteps, formatDistance, formatWalkEta, haversineMeters } from './utils/routing';
+import { buildDynamicRouteSteps, formatDistance, formatWalkEta, haversineMeters, precacheAreaTiles } from './utils/routing';
 import {
   loadActiveRouteId,
   loadBuilderStopIds,
@@ -48,6 +48,12 @@ export function App() {
     const onOffline = () => setIsOnline(false);
     window.addEventListener('online', onOnline);
     window.addEventListener('offline', onOffline);
+
+    if (navigator.onLine) {
+      // Silently pre-cache Zhytomyr map tiles in background for immediate offline availability
+      void precacheAreaTiles(DEMO_PLACES.slice(0, 15));
+    }
+
     return () => {
       window.removeEventListener('online', onOnline);
       window.removeEventListener('offline', onOffline);
@@ -285,6 +291,7 @@ export function App() {
 
         {screen === 'offline' && (
           <OfflineLibraryScreen
+            places={allPlaces}
             routes={savedRoutes}
             onOpenRoute={handleOpenRoute}
             onDeleteRoute={handleDeleteRoute}

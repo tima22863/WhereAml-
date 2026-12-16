@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   ConfirmationModal,
   EmptyStateCard,
@@ -9,7 +9,13 @@ import {
 } from '../components/DesignSystem';
 import { OfflineMap } from '../components/OfflineMap';
 import { AppMode, GeoPoint, Place, PlaceCategory, RouteStep, SavedRoute, ScreenId } from '../types';
-import { formatDistance, formatWalkEta, haversineMeters, precacheAreaTiles } from '../utils/routing';
+import {
+  formatDistance,
+  formatWalkEta,
+  getCachedTileStats,
+  haversineMeters,
+  precacheAreaTiles,
+} from '../utils/routing';
 
 const CATEGORIES: PlaceCategory[] = ['Усе', 'Транспорт', 'Безпека', 'Їжа'];
 
@@ -631,17 +637,37 @@ export function GuideScreen({
 }
 
 export function OfflineLibraryScreen({
+  places,
   routes,
   onOpenRoute,
   onDeleteRoute,
   onGoToBuilder,
 }: {
+  places: Place[];
   routes: SavedRoute[];
   onOpenRoute: (routeId: string) => void;
   onDeleteRoute: (routeId: string) => void;
   onGoToBuilder: () => void;
 }) {
   const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
+  const [tileStats, setTileStats] = useState<{ cached: number; total: number } | null>(null);
+  const [isCaching, setIsCaching] = useState(false);
+
+  const corePlaces = places.slice(0, 15);
+
+  useEffect(() => {
+    getCachedTileStats(corePlaces).then(setTileStats).catch(() => {});
+  }, []);
+
+  const handleCacheAllTiles = async () => {
+    setIsCaching(true);
+    const res = await precacheAreaTiles(corePlaces, (cached, total) => {
+      setTileStats({ cached, total });
+    });
+    setTileStats(res);
+    setIsCaching(false);
+  };
+
   const totalCacheMb = routes.reduce((sum, r) => sum + r.sizeMb, 0);
   const cacheBadgeLabel = routes.length > 0 ? `${totalCacheMb.toFixed(1)} МБ кешу` : '0 МБ кешу';
   const pendingRoute = routes.find((r) => r.id === pendingDeleteId);
@@ -652,6 +678,32 @@ export function OfflineLibraryScreen({
         <h1 className="screen-title">Офлайн-маршрути</h1>
         <StatusBadge label={cacheBadgeLabel} tone="neutral" />
       </header>
+
+      <article className="card card--summary-blue">
+        <div className="row-between">
+          <h2 className="card__title">Офлайн-пакет Житомира</h2>
+          <StatusBadge label="Готово до офлайну" tone="success" />
+        </div>
+        <p className="card__sub">
+          • {places.length} орієнтирів Житомира та пошук — збережено локально
+        </p>
+        <p className="card__sub">
+          • Закріплений маршрут до академії IT STEP (вул. Перемоги, 29) — доступний офлайн
+        </p>
+        <p className="card__meta-blue">
+          {tileStats
+            ? `Тайли карти Житомира (зуми 13–15): ${tileStats.cached}/${tileStats.total} у кеші`
+            : 'Перевірка кешу карти...'}
+        </p>
+        <button
+          type="button"
+          className="btn btn--primary"
+          disabled={isCaching}
+          onClick={handleCacheAllTiles}
+        >
+          {isCaching ? 'Кешування карти Житомира...' : 'Завантажити / оновити карту Житомира офлайн'}
+        </button>
+      </article>
 
       {routes.length === 0 ? (
         <EmptyStateCard

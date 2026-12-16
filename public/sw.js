@@ -1,4 +1,4 @@
-const CACHE_NAME = 'whereami-offline-v4';
+const CACHE_NAME = 'whereami-offline-v5';
 const TILE_CACHE_NAME = 'whereami-tiles-v1';
 const APP_SHELL = ['/', '/index.html'];
 

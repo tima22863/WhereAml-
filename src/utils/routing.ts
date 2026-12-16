@@ -130,13 +130,13 @@ function latLngToTile(lat: number, lng: number, zoom: number): { x: number; y: n
 export function buildTileUrlsForArea(places: Place[]): string[] {
   const lats = places.map((p) => p.lat);
   const lngs = places.map((p) => p.lng);
-  const minLat = Math.min(...lats) - 0.005;
-  const maxLat = Math.max(...lats) + 0.005;
-  const minLng = Math.min(...lngs) - 0.008;
-  const maxLng = Math.max(...lngs) + 0.008;
+  const minLat = Math.min(...lats) - 0.004;
+  const maxLat = Math.max(...lats) + 0.004;
+  const minLng = Math.min(...lngs) - 0.006;
+  const maxLng = Math.max(...lngs) + 0.006;
 
   const urls: string[] = [];
-  for (const zoom of [13, 14]) {
+  for (const zoom of [13, 14, 15]) {
     const topLeft = latLngToTile(maxLat, minLng, zoom);
     const bottomRight = latLngToTile(minLat, maxLng, zoom);
     for (let x = topLeft.x; x <= bottomRight.x; x++) {
@@ -146,6 +146,18 @@ export function buildTileUrlsForArea(places: Place[]): string[] {
     }
   }
   return urls;
+}
+
+export async function getCachedTileStats(places: Place[]): Promise<{ cached: number; total: number }> {
+  const urls = buildTileUrlsForArea(places);
+  const total = urls.length;
+  if (typeof caches === 'undefined') return { cached: 0, total };
+  const cache = await caches.open('whereami-tiles-v1');
+  let cached = 0;
+  for (const url of urls) {
+    if (await cache.match(url)) cached += 1;
+  }
+  return { cached, total };
 }
 
 export async function precacheAreaTiles(
