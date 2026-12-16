@@ -72,13 +72,22 @@ export function HomeScreen({
 
       <div className="row-between">
         <h2 className="section-heading">Збережені поруч</h2>
-        <button
-          type="button"
-          className="btn btn--secondary btn--inline"
-          onClick={() => onNavigate('builder')}
-        >
-          Мій маршрут
-        </button>
+        <div className="actions-row">
+          <button
+            type="button"
+            className="btn btn--secondary btn--inline"
+            onClick={() => onNavigate('phrases')}
+          >
+            Перекладач
+          </button>
+          <button
+            type="button"
+            className="btn btn--secondary btn--inline"
+            onClick={() => onNavigate('builder')}
+          >
+            Мій маршрут
+          </button>
+        </div>
       </div>
 
       {savedRoutes.length === 0 ? (

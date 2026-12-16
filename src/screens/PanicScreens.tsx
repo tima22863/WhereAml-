@@ -4,6 +4,7 @@ import { CRISIS_PROBLEMS, ProblemSelector } from '../components/ProblemSelector'
 import { EMERGENCY_NUMBERS, PHRASE_CARDS } from '../data/demoData';
 import { AppMode, CrisisProblemId, GeoPoint, Place } from '../types';
 import { findNearestSafePlace, formatDistance, formatWalkEta } from '../utils/routing';
+import { getSuggestedTranslatorChips, translateOfflineWithPhonetic } from '../utils/translator';
 
 export function PanicScreen({
   mode,
@@ -157,10 +158,21 @@ export function PhrasesScreen({
   onBackToPanic: () => void;
 }) {
   const [index, setIndex] = useState(0);
-  const current = PHRASE_CARDS[index % PHRASE_CARDS.length];
+  const [query, setQuery] = useState('');
+  const [customCard, setCustomCard] = useState<{
+    english: string;
+    phonetic: string;
+    ukrainian: string;
+    contextTag: string;
+  } | null>(null);
+
+  const preset = PHRASE_CARDS[index % PHRASE_CARDS.length];
+  const current = customCard ?? preset;
+  const translations = translateOfflineWithPhonetic(query);
+  const quickChips = getSuggestedTranslatorChips();
 
   return (
-    <section className="screen-container" aria-label="Картки фраз">
+    <section className="screen-container" aria-label="Картки фраз і перекладач">
       <header className="screen-header">
         <h1 className="screen-title">Фраза перехожому</h1>
         <StatusBadge label={current.contextTag} tone="panic" />
@@ -175,10 +187,64 @@ export function PhrasesScreen({
       <button
         type="button"
         className="btn btn--panic-yellow"
-        onClick={() => setIndex((prev) => (prev + 1) % PHRASE_CARDS.length)}
+        onClick={() => {
+          setCustomCard(null);
+          setIndex((prev) => (prev + 1) % PHRASE_CARDS.length);
+        }}
       >
         Наступна фраза ({index + 1}/{PHRASE_CARDS.length})
       </button>
+
+      <div className="card card--panic" role="region" aria-label="Офлайн-перекладач з транскрипцією">
+        <h2 className="card__title">Офлайн-перекладач із транскрипцією</h2>
+        <p className="phrase-uk">
+          Напишіть українською або англійською — отримаєте переклад і вимову українськими літерами.
+        </p>
+
+        <input
+          type="search"
+          className="input-field"
+          placeholder="Напр.: Де вокзал, Потрібен лікар, Де туалет..."
+          aria-label="Текст для перекладу"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+        />
+
+        <div className="chips-row">
+          {quickChips.map((chip) => (
+            <button
+              key={chip}
+              type="button"
+              className={`filter-chip ${query === chip ? 'filter-chip--active' : ''}`}
+              onClick={() => setQuery(chip)}
+            >
+              {chip}
+            </button>
+          ))}
+        </div>
+
+        {translations.map((item, idx) => (
+          <div key={`${item.english}-${idx}`} className="card card--panic-yellow">
+            <p className="card__title">{item.english}</p>
+            <p className="phrase-phonetic">{item.phonetic}</p>
+            <p className="phrase-uk">{item.ukrainian}</p>
+            <button
+              type="button"
+              className="btn btn--panic-dark-yellow btn--inline"
+              onClick={() =>
+                setCustomCard({
+                  english: item.english,
+                  phonetic: item.phonetic,
+                  ukrainian: item.ukrainian,
+                  contextTag: 'Переклад',
+                })
+              }
+            >
+              Показати великим шрифтом
+            </button>
+          </div>
+        ))}
+      </div>
 
       <button type="button" className="btn btn--panic-dark" onClick={onBackToPanic}>
         Повернутися до режиму допомоги
