@@ -238,6 +238,7 @@ export function App() {
             places={allPlaces}
             builderStopIds={builderStopIds}
             onAddPlace={handleAddPlaceToRoute}
+            onOpenItStepRoute={() => handleOpenRoute('route-zhytomyr-it-step')}
           />
         )}
 

@@ -44,7 +44,48 @@ export const DEFAULT_ROUTE_STEPS: RouteStep[] = [
   },
 ];
 
+export const IT_STEP_ROUTE_STEPS: RouteStep[] = [
+  {
+    id: 'itstep-step-1',
+    directionIcon: '↑',
+    distanceLabel: '220 м',
+    instruction: 'Почніть від Майдану Соборного вздовж вул. Перемоги',
+    landmark: 'Орієнтир: Головпоштамт позаду, рухайтесь у бік Майдану Перемоги.',
+    lat: 50.2547,
+    lng: 28.6587,
+  },
+  {
+    id: 'itstep-step-2',
+    directionIcon: '↑',
+    distanceLabel: '240 м',
+    instruction: 'Перейдіть Майдан Перемоги прямо',
+    landmark: 'Орієнтир: сквер на розі вул. Перемоги та Грушевського, зупинка транспорту.',
+    lat: 50.2584,
+    lng: 28.6579,
+  },
+  {
+    id: 'itstep-step-3',
+    directionIcon: '←',
+    distanceLabel: '180 м',
+    instruction: 'Пройдіть уздовж вул. Перемоги до будинку №29',
+    landmark: 'Орієнтир: вхід до Комп’ютерної академії IT STEP (вул. Перемоги, 29).',
+    lat: 50.2602,
+    lng: 28.6565,
+  },
+];
+
 export const DEFAULT_SAVED_ROUTES: SavedRoute[] = [
+  {
+    id: 'route-zhytomyr-it-step',
+    title: 'До академії IT STEP (вул. Перемоги, 29)',
+    durationLabel: '9 хв',
+    distanceLabel: '640 м',
+    budgetLabel: '0 ₴ (пішки)',
+    updatedLabel: 'Закріплений маршрут',
+    sizeMb: 2.1,
+    stopIds: ['zh-soborny', 'zh-peremohy', 'zh-it-step'],
+    steps: IT_STEP_ROUTE_STEPS,
+  },
   {
     id: 'route-zhytomyr-center-station',
     title: 'Соборний майдан · Вокзал Житомир',

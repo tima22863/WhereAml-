@@ -281,10 +281,12 @@ export function CatalogScreen({
   places,
   builderStopIds,
   onAddPlace,
+  onOpenItStepRoute,
 }: {
   places: Place[];
   builderStopIds: string[];
   onAddPlace: (placeId: string) => void;
+  onOpenItStepRoute: () => void;
 }) {
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState<PlaceCategory>('Усе');
@@ -322,6 +324,18 @@ export function CatalogScreen({
           tone="neutral"
         />
       </header>
+
+      <article className="card card--summary-blue" aria-label="Закріплений маршрут">
+        <div className="row-between">
+          <h2 className="card__title">Маршрут: До академії IT STEP</h2>
+          <StatusBadge label="Закріплено" tone="success" />
+        </div>
+        <p className="card__meta-blue">640 м · ~9 хв пішки від Майдану Соборного</p>
+        <p className="card__sub">Адреса: вул. Перемоги, 29 (біля Майдану Перемоги, Житомир)</p>
+        <button type="button" className="btn btn--primary" onClick={onOpenItStepRoute}>
+          Відкрити маршрут до IT STEP
+        </button>
+      </article>
 
       <input
         type="search"

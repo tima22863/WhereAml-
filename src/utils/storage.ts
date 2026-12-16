@@ -2,9 +2,9 @@ import { DEFAULT_BUILDER_STOP_IDS, DEFAULT_SAVED_ROUTES } from '../data/demoData
 import { AppMode, Place, SavedRoute } from '../types';
 
 const KEYS = {
-  savedRoutes: 'whereami_saved_routes_zh_v2',
+  savedRoutes: 'whereami_saved_routes_zh_v3',
   builderStops: 'whereami_builder_stops_zh_v2',
-  activeRouteId: 'whereami_active_route_id_zh_v2',
+  activeRouteId: 'whereami_active_route_id_zh_v3',
   mode: 'whereami_app_mode_v1',
   landmarkId: 'whereami_manual_landmark_zh_v2',
   customPlaces: 'whereami_custom_places_zh_v1',
