@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WhereAmI? — Презентація проєкту (Команда 03)</title>
+  <style>
+    :root {
+      --bg: #070b14;
+      --bg-card: #0f172a;
+      --bg-elevated: #162036;
+      --border: rgba(148, 163, 184, 0.18);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --blue: #3b82f6;
+      --blue-strong: #0f62fe;
+      --amber: #facc15;
+      --red: #ef4444;
+      --green: #22c55e;
+      --cyan: #06b6d4;
+      --radius: 16px;
+      --shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at 15% 15%, rgba(15, 98, 254, 0.16), transparent 45%),
+                  radial-gradient(circle at 85% 85%, rgba(250, 204, 21, 0.10), transparent 40%),
+                  var(--bg);
+      color: var(--text);
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Top bar */
+    .topbar {
+      height: 54px;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      background: rgba(7, 11, 20, 0.85);
+      backdrop-filter: blur(12px);
+      z-index: 20;
+      flex-shrink: 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 15px;
+      letter-spacing: 0.2px;
+    }
+
+    .brand-badge {
+      background: linear-gradient(135deg, var(--blue-strong), var(--cyan));
+      color: #fff;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .topbar-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn {
+      background: var(--bg-elevated);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 13px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn:hover {
+      border-color: var(--blue);
+      background: rgba(59, 130, 246, 0.16);
+    }
+
+    .btn-primary {
+      background: var(--blue-strong);
+      border-color: var(--blue);
+    }
+
+    .btn-primary:hover {
+      background: #0353e9;
+    }
+
+    .slide-counter {
+      font-size: 13px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      min-width: 58px;
+      text-align: center;
+    }
+
+    /* Progress bar */
+    .progress-track {
+      height: 3px;
+      background: rgba(255, 255, 255, 0.06);
+      width: 100%;
+      flex-shrink: 0;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--blue-strong), var(--amber));
+      width: 10%;
+      transition: width 0.28s ease;
+    }
+
+    /* Deck container */
+    .deck {
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      padding: 28px 48px 24px;
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      gap: 20px;
+      overflow-y: auto;
+      animation: fadeIn 0.24s ease;
+    }
+
+    .slide.active {
+      display: flex;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .slide-inner {
+      max-width: 1280px;
+      width: 100%;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      color: var(--amber);
+    }
+
+    .eyebrow--blue { color: var(--cyan); }
+    .eyebrow--green { color: var(--green); }
+
+    h1 {
+      font-size: clamp(34px, 4.4vw, 56px);
+      line-height: 1.08;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    h2 {
+      font-size: clamp(24px, 2.8vw, 36px);
+      line-height: 1.15;
+      font-weight: 800;
+      letter-spacing: -0.015em;
+    }
+
+    .lead {
+      font-size: clamp(15px, 1.35vw, 19px);
+      line-height: 1.55;
+      color: #cbd5e1;
+      max-width: 860px;
+    }
+
+    /* Grids & Cards */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .card {
+      background: rgba(15, 23, 42, 0.88);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+    }
+
+    .card h3 {
+      font-size: 17px;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card p, .card li {
+      font-size: 14px;
+      line-height: 1.5;
+      color: #cbd5e1;
+    }
+
+    .card ul {
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .stat-num {
+      font-size: 30px;
+      font-weight: 800;
+      color: var(--amber);
+      line-height: 1.1;
+      margin-bottom: 4px;
+    }
+
+    .stat-num--blue { color: var(--cyan); }
+    .stat-num--green { color: var(--green); }
+
+    /* Device Showcase (PC + Phone) */
+    .device-stage {
+      display: grid;
+      grid-template-columns: 1.75fr 0.72fr;
+      gap: 24px;
+      align-items: center;
+    }
+
+    .pc-frame {
+      background: #0b1120;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+
+    .pc-bar {
+      height: 28px;
+      background: #1e293b;
+      padding: 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .pc-dots {
+      display: flex;
+      gap: 6px;
+    }
+
+    .pc-dots span {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #475569;
+    }
+
+    .pc-dots span:nth-child(1) { background: #ef4444; }
+    .pc-dots span:nth-child(2) { background: #f59e0b; }
+    .pc-dots span:nth-child(3) { background: #22c55e; }
+
+    .pc-label {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .pc-frame img {
+      display: block;
+      width: 100%;
+      max-height: 430px;
+      object-fit: cover;
+      object-position: top center;
+    }
+
+    .phone-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .phone-frame {
+      width: 220px;
+      background: #05070d;
+      border: 5px solid #1e293b;
+      border-radius: 28px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      position: relative;
+    }
+
+    .phone-notch {
+      width: 78px;
+      height: 14px;
+      background: #1e293b;
+      border-bottom-left-radius: 10px;
+      border-bottom-right-radius: 10px;
+      margin: 0 auto;
+    }
+
+    .phone-frame img {
+      display: block;
+      width: 100%;
+      max-height: 405px;
+      object-fit: cover;
+      object-position: top center;
+    }
+
+    .device-caption {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    /* Feature strip under screenshots */
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .pill {
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(59, 130, 246, 0.14);
+      border: 1px solid rgba(59, 130, 246, 0.35);
+      color: #bfdbfe;
+    }
+
+    .pill--amber {
+      background: rgba(250, 204, 21, 0.12);
+      border-color: rgba(250, 204, 21, 0.35);
+      color: #fef08a;
+    }
+
+    .pill--green {
+      background: rgba(34, 197, 94, 0.12);
+      border-color: rgba(34, 197, 94, 0.35);
+      color: #bbf7d0;
+    }
+
+    /* Table */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+      background: rgba(15, 23, 42, 0.9);
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    th, td {
+      padding: 11px 14px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      background: rgba(30, 41, 59, 0.85);
+      font-weight: 700;
+      color: #e2e8f0;
+    }
+
+    tr:last-child td { border-bottom: none; }
+    .highlight-col {
+      background: rgba(15, 98, 254, 0.14);
+      font-weight: 600;
+      color: #fff;
+    }
+
+    code {
+      font-family: 'Cascadia Code', 'Fira Code', monospace;
+      font-size: 0.9em;
+      background: rgba(148, 163, 184, 0.16);
+      padding: 2px 6px;
+      border-radius: 6px;
+      color: #fde68a;
+    }
+
+    /* Bottom dots */
+    .dots-nav {
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border-top: 1px solid var(--border);
+      background: rgba(7, 11, 20, 0.85);
+      flex-shrink: 0;
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      border: none;
+      background: #334155;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .dot.active {
+      width: 26px;
+      background: var(--blue);
+    }
+
+    @media (max-width: 960px) {
+      .slide { padding: 18px 18px; }
+      .device-stage, .grid-2, .grid-3, .grid-4 {
+        grid-template-columns: 1fr;
+      }
+      .phone-frame { width: 190px; }
+    }
+
+    @media print {
+      body { overflow: visible; height: auto; background: #070b14; }
+      .topbar, .dots-nav, .progress-track { display: none !important; }
+      .deck { overflow: visible; }
+      .slide {
+        position: static;
+        display: flex !important;
+        page-break-after: always;
+        min-height: 100vh;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-badge">Команда 03</span>
+      <span>WhereAmI? — UI Product Sprint</span>
+    </div>
+    <div class="topbar-controls">
+      <button class="btn" id="prevBtn" title="Попередній слайд (←)">← Назад</button>
+      <span class="slide-counter" id="counter">1 / 10</span>
+      <button class="btn btn-primary" id="nextBtn" title="Наступний слайд (→)">Далі →</button>
+      <button class="btn" id="fsBtn" title="На весь екран (F)">⛶</button>
+      <button class="btn" onclick="window.print()" title="Зберегти в PDF">PDF</button>
+    </div>
+  </header>
+
+  <div class="progress-track"><div class="progress-fill" id="progress"></div></div>
+
+  <main class="deck" id="deck">
+    <!-- SLIDE 1: TITLE -->
+    <section class="slide active">
+      <div class="slide-inner">
+        <span class="eyebrow">UI Product Sprint • Команда 03</span>
+        <h1>WhereAmI? — Офлайн-навігатор та кризовий помічник</h1>
+        <p class="lead">
+          Вебдодаток (PWA) для туристів і людей у стресовій ситуації, який працює без інтернету,
+          без GPS та у режимі критично низького заряду батареї — на ПК і смартфоні.
+        </p>
+        <div class="grid-3">
+          <div class="card">
+            <h3>💻 Тимофій</h3>
+            <p><strong>Frontend Developer</strong><br/>Архітектура React/Vite, інтеграція Leaflet + OSM, Service Worker офлайн-кеш, перекладач і TTS, налаштування MCP і `SKILL.md`.</p>
+          </div>
+          <div class="card">
+            <h3>🎨 Пащенко Кирил</h3>
+            <p><strong>UI/UX Designer</strong><br/>Дизайн-система у Figma (`Foundations`, `Design System`, екрани `360 / 768 / 1440 px`), аудит доступності та станів UI.</p>
+          </div>
+          <div class="card">
+            <h3>📊 Євтушок Кирил</h3>
+            <p><strong>PM &amp; UX Researcher</strong><br/>Продуктовий бриф, аналіз 3+ конкурентів, персони, User Flow, тестові сценарії та контроль відповідності вимогам.</p>
+          </div>
+        </div>
+        <div class="pill-row">
+          <span class="pill">React 19 + TypeScript + Vite</span>
+          <span class="pill">Leaflet + OpenStreetMap</span>
+          <span class="pill pill--amber">220+ орієнтирів Житомира</span>
+          <span class="pill pill--green">Offline-first PWA + TTS</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 2: PROBLEM & SOLUTION -->
+    <section class="slide">
+      <div class="slide-inner">
+        <span class="eyebrow">Проблема та продуктове рішення</span>
+        <h2>Спроєктовано під 5 критичних обмежень реального світу</h2>
+        <div class="grid-2">
+          <div class="card">
+            <h3>⚠️ Біль користувача</h3>
+            <ul>
+              <li><strong>Стрес і 3% заряду:</strong> яскраві карти й реклама швидко розряджають телефон і перевантажують увагу.</li>
+              <li><strong>Немає інтернету:</strong> роумінг, підземка чи блекаут блокують звичайні хмарні сервіси.</li>
+              <li><strong>Немає GPS:</strong> у щільній забудові або без сигналу навігатор «зависає».</li>
+              <li><strong>Мовний бар’єр:</strong> важко пояснити перехожому, куди потрібно дістатися.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>✅ Два режими в одному інтерфейсі</h3>
+            <ul>
+              <li><strong>Режим «Турист» (світла тема):</strong> інтерактивна карта Житомира, 220+ орієнтирів із пошуком, конструктор маршрутів і закріплений маршрут до <em>Академії IT STEP</em>.</li>
+              <li><strong>Режим «Я загубився» (темна OLED-тема):</strong> максимальний контраст, мінімум візуального шуму, вибір проблеми, найближчий безпечний орієнтир, SOS-номери.</li>
+              <li><strong>Миттєвий офлайн-перекладач + озвучка:</strong> крупні картки фраз із фонетичною транскрипцією та голосом.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 3: HOME PC + MOBILE -->
+    <section class="slide">
+      <div class="slide-inner">
+        <span class="eyebrow eyebrow--blue">Інтерфейс • Адаптивність 1440 px та 360 px</span>
+        <h2>Головний екран: швидкий старт на ПК і смартфоні</h2>
+        <div class="device-stage">
+          <div class="pc-frame">
+            <div class="pc-bar">
+              <div class="pc-dots"><span></span><span></span><span></span></div>
+              <span class="pc-label">Desktop • 1440×900 — Головна (Турист)</span>
+            </div>
+            <img src="presentation-assets/pc-home.png" alt="WhereAmI Головна ПК" />
+          </div>
+          <div class="phone-wrap">
+            <div class="phone-frame">
+              <div class="phone-notch"></div>
+              <img src="presentation-assets/mob-home.png" alt="WhereAmI Головна Телефон" />
+            </div>
+            <span class="device-caption">Mobile • 360×800</span>
+          </div>
+        </div>
+        <div class="pill-row">
+          <span class="pill">Перемикач «Турист / Я загубився» у 1 клік</span>
+          <span class="pill pill--green">Збережені офлайн-маршрути (localStorage)</span>
+          <span class="pill pill--amber">Закріплений маршрут: До академії IT STEP (9 хв · 640 м)</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 4: MAP + CATALOG PC + MOBILE -->
+    <section class="slide">
+      <div class="slide-inner">
+        <span class="eyebrow eyebrow--blue">Навігація • Leaflet + OpenStreetMap</span>
+        <h2>Реальна карта Житомира та база з 220+ орієнтирів</h2>
+        <div class="device-stage">
+          <div class="pc-frame">
+            <div class="pc-bar">
+              <div class="pc-dots"><span></span><span></span><span></span></div>
+              <span class="pc-label">Desktop • 1440×900 — Карта Житомира (221 точок · OSM)</span>
+            </div>
+            <img src="presentation-assets/pc-map.png" alt="Карта Житомира ПК" />
+          </div>
+          <div class="phone-wrap">
+            <div class="phone-frame">
+              <div class="phone-notch"></div>
+              <img src="presentation-assets/mob-map.png" alt="Карта Житомира Телефон" />
+            </div>
+            <span class="device-caption">Mobile • 360×800 (Нижня панель)</span>
+          </div>
+        </div>
+        <div class="pill-row">
+          <span class="pill">30 ключових об’єктів + 190 орієнтирів уздовж 19 вулиць Житомира</span>
+          <span class="pill pill--green">Кешування тайлів (Service Worker whereami-tiles-v1)</span>
+          <span class="pill pill--amber">GPS + ручний fallback + формула Haversine для ETA пішки</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 5: PANIC MODE PC + MOBILE -->
+    <section class="slide">
+      <div class="slide-inner">
+        <span class="eyebrow">Кризовий UX • Енергозбереження</span>
+        <h2>Режим «Я загубився»: фокус за 3 секунди без паніки</h2>
+        <div class="device-stage">
+          <div class="pc-frame">
+            <div class="pc-bar">
+              <div class="pc-dots"><span></span><span></span><span></span></div>
+              <span class="pc-label">Desktop • 1440×900 — Low-Battery Dark Mode</span>
+            </div>
+            <img src="presentation-assets/pc-panic.png" alt="Режим Я загубився ПК" />
+          </div>
+          <div class="phone-wrap">
+            <div class="phone-frame">
+              <div class="phone-notch"></div>
+              <img src="presentation-assets/mob-panic.png" alt="Режим Я загубився Телефон" />
+            </div>
+            <span class="device-caption">Mobile • 360×800 (Великі кнопки ≥48 px)</span>
+          </div>
+        </div>
+        <div class="pill-row">
+          <span class="pill pill--amber">Селектор проблеми: Немає GPS / Мало батареї / Немає інтернету / Мовний бар’єр</span>
+          <span class="pill">Найближчий безпечний орієнтир</span>
+          <span class="pill pill--amber">Кнопка «SOS · Екстрені номери»</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 6: PHRASES & TRANSLATOR PC + MOBILE -->
+    <section class="slide">
+      <div class="slide-inner">
+        <span class="eyebrow eyebrow--green">Комунікація без мережі</span>
+        <h2>Картки фраз, офлайн-перекладач і голосове озвучення</h2>
+        <div class="device-stage">
+          <div class="pc-frame">
+            <div class="pc-bar">
+              <div class="pc-dots"><span></span><span></span><span></span></div>
+              <span class="pc-label">Desktop • 1440×900 — Фраза перехожому + Перекладач</span>
+            </div>
+            <img src="presentation-assets/pc-phrases.png" alt="Фрази та перекладач ПК" />
+          </div>
+          <div class="phone-wrap">
+            <div class="phone-frame">
+              <div class="phone-notch"></div>
+              <img src="presentation-assets/mob-phrases.png" alt="Фрази та перекладач Телефон" />
+            </div>
+            <span class="device-caption">Mobile • 360×800 (Видно здалеку)</span>
+          </div>
+        </div>
+        <div class="pill-row">
+          <span class="pill pill--amber">Українська фонетична транскрипція</span>
+          <span class="pill">Підтримка: Українська, Латиниця (translit) та English</span>
+          <span class="pill pill--green">Озвучення голосом (Web Speech API + fallback)</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 7: SKILL -->
+    <section class="slide">
+      <div class="slide-inner">
+        <span class="eyebrow eyebrow--green">ШІ-інженерія • Командний Skill</span>
+        <h2>Універсальний Skill <code>whereami-audit</code> для 3 ролей</h2>
+        <p class="lead">
+          Замість розрізнених перевірок команда створила спільний skill у <code>.gemini/skills/whereami-audit/SKILL.md</code>
+          та правила авто-логування (<code>auto-ai-log.md</code>) і авто-пушу на GitHub (<code>auto-github-push.md</code>).
+        </p>
+        <div class="grid-3">
+          <div class="card">
+            <h3>🎨 Роль <code>design</code></h3>
+            <p>Для Пащенка Кирила:</p>
+            <ul>
+              <li>Ширини <code>360 / 768 / 1440 px</code></li>
+              <li>Контраст WCAG AA+ та зони кліку ≥44 px (≥48 px у паніці)</li>
+              <li>Стани <code>loading</code>, <code>error</code>, <code>empty</code>, <code>success</code>, <code>confirm</code></li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>💻 Роль <code>code</code></h3>
+            <p>Для Тимофія:</p>
+            <ul>
+              <li>Перевірка в Playwright/DevTools без помилок консолі</li>
+              <li>Приймальний офлайн-тест: зберегти → офлайн → перезавантажити</li>
+              <li>Контроль відсутності секретів у коді</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>📋 Роль <code>pm</code></h3>
+            <p>Для Євтушка Кирила:</p>
+            <ul>
+              <li>Перевірка 8 обов’язкових функцій брифу</li>
+              <li>Маркування припущень як <code>[Гіпотеза]</code></li>
+              <li>Покриття 2 персон, 3 User Flow і 5 тестових сценаріїв</li>
+            </ul>
+          </div>
+        </div>
+        <div class="card">
+          <h3>🛡️ 5 незмінних критеріїв + Авто-звітність</h3>
+          <p>Кожен запуск <code>whereami-audit</code> перевіряє стрес/3% заряду, вузький екран 360 px, Offline-first, fallback без GPS і чесність демо-даних, після чого автоматично дописує фактологічний звіт у <code>AI_LOG.md</code>.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 8: MCP -->
+    <section class="slide">
+      <div class="slide-inner">
+        <span class="eyebrow eyebrow--blue">Автоматизація процесів • MCP (Model Context Protocol)</span>
+        <h2>Як MCP-інструменти працювали на нашому проєкті</h2>
+        <div class="grid-2">
+          <div class="card">
+            <h3>📌 <code>trello_trello</code> (Trello MCP)</h3>
+            <ul>
+              <li><strong>Що зробили:</strong> агент напряму через API створив дошку <code>WhereAmI? — UI Product Sprint (Команда 03)</code>, 5 списків, 20 карток і 8 чеклістів (20 пунктів).</li>
+              <li><strong>Користь:</strong> миттєвий розподіл задач між Тимофієм, Пащенком Кирилом і Євтушком Кирилом прямо з чату.</li>
+              <li><strong>Реальний кейс:</strong> на 20-й картці спрацював rate-limit Trello (<code>Too Many Requests</code>) — 19 карток оновлено автоматично, обмеження зафіксовано в <code>AI_LOG.md</code>.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>🎨 <code>figma_figma</code> (Figma MCP)</h3>
+            <ul>
+              <li><strong>Що перевірили:</strong> виклики <code>whoami</code>, <code>get_metadata</code>, <code>get_design_context</code>, <code>get_screenshot</code> на файлі макета.</li>
+              <li><strong>Реальний блокер:</strong> акаунт мав доступ лише <code>View</code> (<code>seat: View</code>), тому Figma MCP повернув обмеження прав редагування.</li>
+              <li><strong>Рішення:</strong> без зупинки роботи підключили вбудований браузер-субагент, зняли скріншоти сторінок <code>Foundations</code>, <code>Design System</code> і <code>Screens</code> та перенесли макети в код.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="card">
+          <h3>💡 Головний висновок по MCP</h3>
+          <p>MCP перетворює ШІ-агента з «генератора тексту» на повноцінного учасника команди, який оперує реальними дошками Trello, макетами Figma, браузером і Git-репозиторієм з фіксацією кожного кроку в <code>AI_LOG.md</code>.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 9: MARKET ANALYSIS -->
+    <section class="slide">
+      <div class="slide-inner">
+        <span class="eyebrow">Ринковий контекст • 2025–2026</span>
+        <h2>Аналіз ринку та конкурентна позиція WhereAmI?</h2>
+        <div class="grid-3">
+          <div class="card">
+            <div class="stat-num">$32.8–36.1B</div>
+            <p>Глобальний ринок цифрових карт і навігації у 2026 р. (з ~$28.9–32.1B у 2025, CAGR ~11.6–13.3%).</p>
+          </div>
+          <div class="card">
+            <div class="stat-num stat-num--blue">$3.48B</div>
+            <p>Ринок туристичних навігаційних додатків у 2026 р. (з $3.15B у 2025, CAGR ~12.6%).</p>
+          </div>
+          <div class="card">
+            <div class="stat-num stat-num--green">&gt;30% р/р</div>
+            <p>Зростання завантажень офлайн-карт через перебої зв’язку, роумінг та попит на «airplane-mode» надійність.</p>
+          </div>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Критерій</th>
+              <th>Google Maps (Offline)</th>
+              <th>Maps.me</th>
+              <th>Organic Maps</th>
+              <th class="highlight-col">WhereAmI? (Наш проєкт)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Офлайн пішохідна навігація</td>
+              <td>❌ Лише для авто</td>
+              <td>✅ Так (OSM)</td>
+              <td>✅ Так (OSM)</td>
+              <td class="highlight-col">✅ Так + формула пішого ETA</td>
+            </tr>
+            <tr>
+              <td>Реклама / трекери / батарея</td>
+              <td>Телеметрія, карти спливають</td>
+              <td>Агресивна реклама і трекери</td>
+              <td>Без реклами (Open-source)</td>
+              <td class="highlight-col">OLED Low-Battery режим без реклами</td>
+            </tr>
+            <tr>
+              <td>Робота без GPS (ручний вибір)</td>
+              <td>Обмежена</td>
+              <td>Обмежена</td>
+              <td>Базова</td>
+              <td class="highlight-col">✅ Повний fallback по орієнтирах</td>
+            </tr>
+            <tr>
+              <td>Кризовий UX + Перекладач + SOS</td>
+              <td>❌ Окремі додатки</td>
+              <td>❌ Немає</td>
+              <td>❌ Немає</td>
+              <td class="highlight-col">✅ Все в 1 PWA (картки + TTS + SOS)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- SLIDE 10: SUMMARY & ROADMAP -->
+    <section class="slide">
+      <div class="slide-inner">
+        <span class="eyebrow eyebrow--green">Підсумки спринту</span>
+        <h2>Що вже працює та куди рухаємося далі</h2>
+        <div class="grid-2">
+          <div class="card">
+            <h3>🚀 Підтверджений результат</h3>
+            <ul>
+              <li>Зібрано та перевірено <code>React + TypeScript + Vite</code> додаток (<code>npm run build</code> без помилок).</li>
+              <li>Перевірено у Playwright на <code>360×800</code>, <code>768×1024</code> і <code>1440×900</code>: 0 помилок консолі, 0 горизонтального скролу.</li>
+              <li>Реалізовано 220+ точок Житомира, маршрут до <em>Академії IT STEP</em>, офлайн-кеш тайлів, перекладач із латиницею та TTS.</li>
+              <li>Автоматизовано командну роботу через Trello MCP, Figma MCP, <code>whereami-audit</code> і <code>AI_LOG.md</code>.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>🧭 Наступні кроки</h3>
+            <ul>
+              <li>Проведення фінальних запусків <code>whereami-audit</code> від ролей <strong>Design</strong> (Пащенко Кирил) і <strong>PM</strong> (Євтушок Кирил).</li>
+              <li>Попереднє пакетне завантаження векторних тайлів усього Житомира для 100% автономності.</li>
+              <li>Можливе масштабування моделі на інші міста України та корпоративний/туристичний B2B-сегмент (Duty of Care).</li>
+            </ul>
+          </div>
+        </div>
+        <div class="card" style="text-align: center; padding: 14px;">
+          <p style="font-size: 16px; color: #f8fafc;"><strong>Дякуємо за увагу!</strong> Команда 03 «WhereAmI?» — Тимофій, Пащенко Кирил, Євтушок Кирил</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="dots-nav" id="dots"></footer>
+
+  <script>
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    const counter = document.getElementById('counter');
+    const progress = document.getElementById('progress');
+    const dotsWrap = document.getElementById('dots');
+    let current = 0;
+
+    slides.forEach((_, idx) => {
+      const btn = document.createElement('button');
+      btn.className = 'dot' + (idx === 0 ? ' active' : '');
+      btn.setAttribute('aria-label', `Слайд ${idx + 1}`);
+      btn.addEventListener('click', () => goTo(idx));
+      dotsWrap.appendChild(btn);
+    });
+
+    const dots = Array.from(dotsWrap.querySelectorAll('.dot'));
+
+    function goTo(index) {
+      current = (index + slides.length) % slides.length;
+      slides.forEach((s, i) => s.classList.toggle('active', i === current));
+      dots.forEach((d, i) => d.classList.toggle('active', i === current));
+      counter.textContent = `${current + 1} / ${slides.length}`;
+      progress.style.width = `${((current + 1) / slides.length) * 100}%`;
+    }
+
+    document.getElementById('prevBtn').addEventListener('click', () => goTo(current - 1));
+    document.getElementById('nextBtn').addEventListener('click', () => goTo(current + 1));
+    document.getElementById('fsBtn').addEventListener('click', () => {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+      else document.exitFullscreen?.();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') {
+        e.preventDefault();
+        goTo(current + 1);
+      } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+        e.preventDefault();
+        goTo(current - 1);
+      } else if (e.key.toLowerCase() === 'f') {
+        if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+        else document.exitFullscreen?.();
+      }
+    });
+  </script>
+</body>
+</html>
