@@ -148,6 +148,13 @@
 - **Створені/оновлені файли:** `screenshots-chat/` (`chat_001.png` — `chat_030.png`).
 - **Результат перевірки:** Із реального журналу `transcript.jsonl` сесії `6ed02b17-bed0-4091-a3a5-15fc24b97e9d` зрендерено `112` повідомлень (`USER_INPUT` і `PLANNER_RESPONSE`) та знято `30` скріншотів у `1280×900`.
 
+### Запис #16 — Підготовка Skill `deployment_research_report` та пакету матеріалів для дослідження впровадження продукту
+- **Дата:** 2026-12-20
+- **Учасник:** Команда
+- **Ключовий промпт:** *«зроби це до ашого проєкту»* (PDF «Дослідження впровадження продукту» — передекзаменаційна робота).
+- **Створені/оновлені файли:** `.gemini/skills/deployment_research_report/SKILL.md`, `docs/deployment-research/README.md`, `docs/deployment-research/TEST_RECORDS.md`, `docs/deployment-research/ISSUES_AND_FIXES.md`.
+- **Результат перевірки:** `npm run build` (`tsc -b && vite build`) пройшов успішно (`✓ built in 2.89s`). Підготовлено Skill `deployment_research_report` із забороною вигадування відгуків/відео та шаблони для 6 реальних тестів (`U01`–`U06`) за сценарієм «WhereAmI?».
+
 ---
 
 ## 4. Запуски спільного skill (`whereami-audit`) — мінімум 2 запуски
