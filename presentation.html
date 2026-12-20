@@ -549,6 +549,20 @@
       .sun-corner { display: none; }
     }
 
+    @media (display-mode: fullscreen) {
+      .topbar, .progress-track { display: none !important; }
+      .slide { padding-top: 28px; }
+    }
+
+    :fullscreen .topbar,
+    :fullscreen .progress-track {
+      display: none !important;
+    }
+
+    :fullscreen .slide {
+      padding-top: 28px;
+    }
+
     @media print {
       body { overflow: visible; height: auto; }
       .topbar, .dots-nav, .progress-track { display: none !important; }
